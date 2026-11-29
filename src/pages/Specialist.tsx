@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { tr, useT } from '../lib/i18n';
+import { useDailySide } from '../store/ui';
 import { FlameIcon } from '../components/Layout';
 import { Ornament } from '../components/Glyph';
 import { dayNumber, formatLong, isPlayableDay, todayKey } from '../lib/date';
@@ -104,11 +105,13 @@ function Round({ universe: id, round, record, onChange }: RoundProps & { univers
 export function SpecialistHub() {
   const special = useProgress((s) => s.special);
   const t = useT();
+  // Reached from the home page's golden cards (the daily side), back to the dailies; from the games, back to them.
+  const dailySide = useDailySide();
   return (
     <div className="space-y-8">
       <div>
-        <Link to="/games" className="font-display text-sm font-semibold tracking-wider text-ink-soft hover:text-ink">
-          ← {t('Games', 'Jeux')}
+        <Link to={dailySide ? '/' : '/games'} className="font-display text-sm font-semibold tracking-wider text-ink-soft hover:text-ink">
+          ← {dailySide ? t('Dailies', 'Défis du jour') : t('Games', 'Jeux')}
         </Link>
         <p className="font-display text-xs uppercase tracking-[0.3em] text-ink-faint">{t('One universe, every angle', 'Un univers, sous tous les angles')}</p>
         <h1 className="text-5xl font-bold">{t('Specialist', 'Spécialiste')}</h1>

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { computeStreak, dayKey, summarizeDay, useProgress, type ThemeChoice } from '../store/progress';
-import { isDailySide, useUi } from '../store/ui';
+import { useDailySide, useUi } from '../store/ui';
 import { CloseDrawer, MoreDrawer } from './MoreDrawer';
 import { NameLangSwitch } from './NameLangSwitch';
 import { DleCoin } from './DleCoin';
@@ -502,9 +502,10 @@ export function Layout() {
   const idle = useIdle();
   const fr = useFr();
   const t = useT();
-  // The daily side (home, dailies, archive) shows only the dailies, with the language, the sound, the streak and the
-  // archive; a drawer on the right edge leads to everything else, where today's full header and menus are.
-  const dailySide = isDailySide(pathname);
+  // The daily side (home, dailies, archive, and the Specialist when reached from there) shows only the dailies, with the
+  // language, the sound, the streak and the archive; a drawer on the right edge leads to everything else, where today's
+  // full header and menus are.
+  const dailySide = useDailySide(true);
   const fullSide = useUi((s) => s.fullSide);
   const markFullSide = useUi((s) => s.markFullSide);
   // Cards owned means packs opened: a player who already knows the rest (from before the drawer, too).

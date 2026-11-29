@@ -58,7 +58,8 @@ function useDrawerLink(to: string, kind: 'open' | 'close') {
     // A new tab or window: the browser's own.
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const start = (document as Document & { startViewTransition?: StartViewTransition }).startViewTransition;
-    if (!start || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // (A hidden page draws nothing, so a transition would wait for a frame that never comes.)
+    if (!start || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     e.preventDefault();
     const html = document.documentElement;
     // The portal's centre: the strip that peeks out (on the right edge to open, the left one to close).
