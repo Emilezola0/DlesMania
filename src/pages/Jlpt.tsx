@@ -1157,7 +1157,7 @@ function ToTheLastRow() {
               </th>
               <td className="p-1" colSpan={2}>
                 <Link to="/jlpt-elements" className="btn-paper inline-flex w-full items-center justify-between gap-2 rounded-full px-3 py-1.5 font-display font-bold">
-                  ⚗ Periodic table
+                  ⚗ Tableau périodique
                   <span className="text-xs font-normal text-ink-faint">
                     {ELEMENTS.length - loadElements().left.length}/{ELEMENTS.length}
                   </span>
