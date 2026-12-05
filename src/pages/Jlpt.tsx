@@ -19,6 +19,7 @@ import { FillPage } from './JlptFillGame';
 import { WriteCard, WriteGame } from './JlptWrite';
 import { grammarMeaning, grammarPages } from '../arcade/jlptGrammar';
 import { GrammarNote } from '../components/JlptGrammarNote';
+import { PhraseThemes } from '../components/PhraseThemes';
 
 /** How long a right answer stays shown before the next question. */
 const REVEAL_MS = 900;
@@ -1347,6 +1348,7 @@ export default function Jlpt() {
           ))}
         </ul>
       </section>
+      <PhraseThemes />
       <NameThemAllRow />
       <ToTheLastRow />
       {JLPT_LEVELS.map((l) => (
