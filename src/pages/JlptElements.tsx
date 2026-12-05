@@ -206,8 +206,8 @@ const CATEGORIES = Object.keys(CATEGORY_COLOUR) as ElementCategory[];
 
 /**
  * The table as it's usually drawn: 18 groups, 7 periods, the lanthanides and actinides in two rows below (their
- * place marked 57–71 and 89–103). A cleared element shows its number, symbol and Japanese name, and opens its card
- * on a tap; the others are only their category's colour, faded.
+ * place marked 57–71 and 89–103). In French, as on the owner's picture (their call): a cleared element shows its name,
+ * number and symbol, and opens its card (with its Japanese name) on a tap; the others are only their category's colour, faded.
  */
 function PeriodicTable({ shown, current, lang, onLook }: { shown: (e: ChemElement) => boolean; current?: string; lang: 'en' | 'fr'; onLook: (e: ChemElement) => void }) {
   return (
@@ -229,11 +229,11 @@ function PeriodicTable({ shown, current, lang, onLook }: { shown: (e: ChemElemen
               >
                 {open && (
                   <>
-                    <span className="absolute left-1 top-0.5 text-[8px] leading-none sm:text-[9px]">{e.number}</span>
-                    <span className="font-sans text-sm font-bold normal-case leading-none sm:text-base">{e.symbol}</span>
-                    <span lang="ja" className="mt-0.5 line-clamp-2 max-w-full break-all px-0.5 text-center text-[7px] leading-[1.1] sm:text-[9px]">
-                      {e.text}
+                    <span lang="fr" className="line-clamp-2 max-w-full hyphens-auto break-words px-0.5 text-center text-[7px] leading-[1.1] sm:text-[9px]">
+                      {e.meaning.fr[0].toUpperCase() + e.meaning.fr.slice(1)}
                     </span>
+                    <span className="text-[8px] font-bold leading-none sm:text-[10px]">{e.number}</span>
+                    <span className="font-sans text-sm font-bold normal-case leading-none sm:text-lg">{e.symbol}</span>
                   </>
                 )}
               </button>
@@ -252,7 +252,7 @@ function PeriodicTable({ shown, current, lang, onLook }: { shown: (e: ChemElemen
         {CATEGORIES.map((c) => (
           <li key={c} className="flex items-center gap-1">
             <span className="inline-block size-3 rounded-sm border border-black/25" style={{ background: CATEGORY_COLOUR[c] }} />
-            {CATEGORY_NAME[c][lang]}
+            {CATEGORY_NAME[c].fr}
           </li>
         ))}
       </ul>
