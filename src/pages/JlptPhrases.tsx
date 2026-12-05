@@ -68,7 +68,11 @@ function Game({ theme }: { theme: PhraseTheme }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [state, setState] = useState<'guess' | 'right' | 'wrong'>('guess');
   const [score, setScore] = useState(0);
-  const [seen, setSeen] = useState<Phrase[]>([]);
+  const [count, setCount] = useState({ right: 0, wrong: 0 });
+  /** The streak a miss just ended, to show it, and whether it beat the record. */
+  const [ended, setEnded] = useState({ n: 0, record: false });
+  /** The phrases missed so far, latest first, to learn them. */
+  const [missed, setMissed] = useState<Phrase[]>([]);
   const arena = useRef<HTMLDivElement>(null);
 
   const next = () => {
@@ -80,36 +84,35 @@ function Game({ theme }: { theme: PhraseTheme }) {
   const answer = (choice: string | null) => {
     if (state !== 'guess') return;
     setPicked(choice);
-    setSeen((s) => [...s, q.phrase]);
     // Once it's over, the phrase is heard: that's how it sounds.
     say(q.phrase);
     if (choice === q.phrase.fr) {
       sfx.correct();
       setState('right');
       setScore(score + 1);
+      setCount((c) => ({ ...c, right: c.right + 1 }));
       return;
     }
+    // A miss ends the streak, not the game (the owner's call): the next phrase comes, another one.
     sfx.wrong();
     shake(arena.current, 10, 420);
     setState('wrong');
+    setCount((c) => ({ ...c, wrong: c.wrong + 1 }));
+    setMissed((m) => [q.phrase, ...m.filter((p) => p.id !== q.phrase.id)]);
+    setEnded({ n: score, record: score > best });
     if (score > best) window.setTimeout(() => (sfx.streak(), celebrateBig()), 500);
-    recordBest(key, score, { reached: score / 2 });
-  };
-  const restart = () => {
+    if (score) recordBest(key, score, { reached: score / 2 });
     setScore(0);
-    setSeen([]);
-    next();
   };
 
-  // 1–4 pick an answer; Enter or Space go on once it's over (a new streak after a miss, on another phrase).
+  // 1–4 pick an answer; Enter or Space go on to another phrase once it's over.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
       // A focused button (🔊, Rejouer) answers the key itself.
       if (state !== 'guess' && (e.key === 'Enter' || e.key === ' ') && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
-        if (state === 'right') next();
-        else restart();
+        next();
         return;
       }
       const i = Number(e.key) - 1;
@@ -131,7 +134,7 @@ function Game({ theme }: { theme: PhraseTheme }) {
       <div className="flex items-end justify-between">
         <p className="font-serif text-lg italic text-ink-soft">Que veut dire cette phrase ?</p>
         <p className="font-display text-sm text-ink-soft">
-          Série <span className="font-serif text-2xl font-bold text-ink">{score}</span> · record {Math.max(best, state === 'wrong' ? score : 0)}
+          ✓ {count.right} · ✗ {count.wrong} · Série <span className="font-serif text-2xl font-bold text-ink">{score}</span> · record {Math.max(best, ended.n)}
         </p>
       </div>
       <TimerBar total={SECONDS * 1000} running={state === 'guess'} resetKey={`${score}:${q.phrase.id}:${state === 'wrong'}`} onExpire={() => state === 'guess' && answer(null)} />
@@ -171,38 +174,34 @@ function Game({ theme }: { theme: PhraseTheme }) {
           </button>
         ))}
       </div>
-      {state === 'right' && (
-        <div className="text-center">
+      {state !== 'guess' && (
+        <div className="space-y-2 text-center">
+          {state === 'wrong' && (
+            <p className="animate-pop text-sm text-ink-soft">
+              {picked ? 'Raté' : 'Temps écoulé'}
+              {ended.n > 0 && <> — série terminée à {ended.n}{ended.record ? ' · ★ nouveau record' : ''}</>}. Elle reviendra plus tard.
+            </p>
+          )}
           <button type="button" autoFocus onClick={next} className="btn-ink rounded-md px-6 py-3 font-display font-bold tracking-wider">
             Suivante ↵
           </button>
         </div>
       )}
-      {state === 'wrong' && (
-        <>
-          <div className="animate-pop space-y-3 rounded-md border border-miss/50 bg-miss/10 p-5 text-center">
-            <p className="font-display text-sm uppercase tracking-widest text-ink-soft">{picked ? 'Série terminée' : 'Temps écoulé'}</p>
-            <p className="font-serif text-5xl font-bold">{score}</p>
-            {score > best ? <p className="font-display text-sm font-bold text-ochre">★ Nouveau record</p> : <p className="text-sm text-ink-soft">Record : {best}</p>}
-            <button type="button" onClick={restart} className="btn-ink rounded-md px-6 py-3 font-display font-bold tracking-wider">
-              Rejouer
-            </button>
-          </div>
-          <div className="page rounded-md p-4">
-            <p className="font-display text-sm uppercase tracking-widest text-ink-faint">Les phrases de cette série</p>
-            <ul>
-              {seen.map((p, i) => (
-                <PhraseLine key={`${p.id}:${i}`} phrase={p} />
-              ))}
-            </ul>
-          </div>
-        </>
+      {missed.length > 0 && (
+        <div className="page rounded-md p-4">
+          <p className="font-display text-sm uppercase tracking-widest text-ink-faint">Les phrases ratées ({missed.length})</p>
+          <ul>
+            {missed.map((p) => (
+              <PhraseLine key={p.id} phrase={p} />
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
 }
 
-/** /jlpt-phrases/:theme — a theme of the deck: a phrase, its translation from four, as long as the streak lasts. */
+/** /jlpt-phrases/:theme — a theme of the deck: a phrase, its translation from four, on and on, a miss ending only the streak. */
 export default function JlptPhrases() {
   const { theme: id } = useParams();
   const theme = phraseTheme(id);
@@ -217,7 +216,7 @@ export default function JlptPhrases() {
           {theme.icon} {theme.title}
         </h1>
         <p className="text-sm text-ink-soft">
-          Vie quotidienne · {theme.phrases.length} expressions. Lis la phrase (ou écoute-la), choisis sa traduction parmi quatre : la série dure tant que tu ne te trompes pas.
+          Vie quotidienne · {theme.phrases.length} expressions. Lis la phrase (ou écoute-la), choisis sa traduction parmi quatre : une erreur coupe la série, pas la partie : la phrase ratée reviendra plus tard.
         </p>
       </div>
       <Game key={theme.id} theme={theme} />
