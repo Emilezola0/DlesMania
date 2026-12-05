@@ -15,8 +15,8 @@ import { useProgress } from '../store/progress';
 const KEY = 'ntl:jlpt-elements';
 const SECONDS = listSeconds(ELEMENTS.length);
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
-/** The list as Name Them All matches it: each element by its Japanese name, in kanji, kana or romaji. */
-const PROMPT = { prompt: 'Tableau périodique', count: ELEMENTS.length, answers: ELEMENTS.map((e) => ({ name: e.text, aliases: elementAliases(e) })) };
+/** The list as Name Them All matches it: each element by its Japanese name (kanji, kana or romaji) or its French name (the owner's call). */
+const PROMPT = { prompt: 'Tableau périodique', count: ELEMENTS.length, answers: ELEMENTS.map((e) => ({ name: e.text, aliases: [...elementAliases(e), e.meaning.fr] })) };
 const BY_NAME = new Map(ELEMENTS.map((e) => [e.text, e]));
 
 /**
@@ -107,7 +107,7 @@ export default function JlptElementsName() {
           <span className="rounded-full border-2 border-ink px-3 py-0.5 font-display text-lg font-bold">⚗ Tableau périodique</span>
         </p>
         <p className="text-sm text-ink-soft">
-          Nomme le plus d&apos;éléments possible en japonais avant la fin du temps — en romaji (suiso), en kana (すいそ) ou en kanji (水素). Chacun prend sa place
+          Nomme le plus d&apos;éléments possible avant la fin du temps — en japonais : en romaji (suiso), en kana (すいそ) ou en kanji (水素) ; ou en français (hydrogène). Chacun prend sa place
           dans le tableau dès qu&apos;il est trouvé.
         </p>
       </div>
@@ -145,7 +145,7 @@ export default function JlptElementsName() {
               value={text}
               onChange={(e) => onType(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && text.trim() && onEnter()}
-              placeholder="Un élément en japonais…"
+              placeholder="Un élément, en japonais ou en français…"
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
