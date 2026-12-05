@@ -105,6 +105,17 @@ function Game({ theme }: { theme: PhraseTheme }) {
     setScore(0);
   };
 
+  /** Starts the game over: counts, streak and missed list back to nothing (the record stays). */
+  const restart = () => {
+    if (count.right + count.wrong && !window.confirm('Recommencer la partie ? Les compteurs et la liste des phrases ratées repartent de zéro (ton record est gardé).')) return;
+    setCount({ right: 0, wrong: 0 });
+    setScore(0);
+    setEnded({ n: 0, record: false });
+    setMissed([]);
+    recent.current = [];
+    next();
+  };
+
   // 1–4 pick an answer; Enter or Space go on to another phrase once it's over.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -187,6 +198,11 @@ function Game({ theme }: { theme: PhraseTheme }) {
           </button>
         </div>
       )}
+      <div className="text-right">
+        <button type="button" onClick={restart} className="text-xs text-ink-faint underline hover:text-ink">
+          Recommencer la partie
+        </button>
+      </div>
       {missed.length > 0 && (
         <div className="page rounded-md p-4">
           <p className="font-display text-sm uppercase tracking-widest text-ink-faint">Les phrases ratées ({missed.length})</p>
