@@ -1,0 +1,239 @@
+// The owner's kanji table (5 December 2026, the owner's request): the 2 136 jōyō kanji and the 77 more of « Les kanjis
+// dans la tête », one band per radical as the owner's « Tableau des kanjis » lays them out and colours them, cut into
+// boards by the radical's strokes; and the 214 radicals themselves, grouped by their strokes. For To the Last and Name
+// Them All, like the periodic table (src/arcade/elements.ts). Data: src/data/jlpt-kanji-keys.json (KANJIDIC2 / JMdict).
+// All in French, like the periodic table: only what's learnt is Japanese.
+import data from '../data/jlpt-kanji-keys.json';
+import { hashString, mulberry32, shuffle } from '../lib/rng';
+import { romajiSpellings, toHiragana } from '../lib/romaji';
+import { afterAnswer, type LastProgress } from './toTheLast';
+
+export interface Radical {
+  number: number;
+  char: string;
+  /** Its other shape inside a kanji (氵 for 水), if it has one. */
+  variant: string;
+  /** Its names in kana (ひと・にんべん). */
+  names: string[];
+  meaning: string;
+  strokes: number;
+  colour: string;
+}
+
+/** A square of a board: a kanji (asked its reading or meaning) or a radical (asked its name or meaning). */
+export interface KeyItem {
+  id: string;
+  kind: 'kanji' | 'radical';
+  /** What's shown: the kanji, or the radical. */
+  text: string;
+  /** Its reading (a kanji's, in katakana for an on'yomi), or a radical's names joined with ・. */
+  reading: string;
+  meaning: string;
+  /** Its family on the board: the kanji's radical; for a radical, its strokes. */
+  family: number;
+  colour: string;
+  /** A kanji's level (1–6 primary, 8 secondary, 9 not jōyō) and its number in the book. */
+  grade?: number;
+  book?: number;
+  radical?: Radical;
+}
+
+/** A band of the board: its head square and its items. */
+export interface KeyFamily {
+  id: number;
+  /** The head square: the radical (for a kanji board), or the stroke count (for the radicals). */
+  head: string;
+  headVariant?: string;
+  label: string;
+  colour: string;
+  items: KeyItem[];
+}
+
+export interface KeyBoard {
+  id: string;
+  title: string;
+  short: string;
+  kind: 'kanji' | 'radical';
+  families: KeyFamily[];
+  items: KeyItem[];
+}
+
+type RawRadical = [number, string, string, string, string, number, string];
+type RawKanji = [string, number, number, string, string, number];
+
+export const RADICALS: Radical[] = (data.radicals as RawRadical[]).map(([number, char, variant, names, meaning, strokes, colour]) => ({
+  number,
+  char,
+  variant,
+  names: names.split('・'),
+  meaning,
+  strokes,
+  colour,
+}));
+const RADICAL = new Map(RADICALS.map((r) => [r.number, r]));
+
+const KANJI: KeyItem[] = (data.kanji as RawKanji[]).map(([k, r, grade, reading, meaning, book]) => {
+  const radical = RADICAL.get(r)!;
+  return { id: `kanji:${k}`, kind: 'kanji', text: k, reading, meaning, family: r, colour: radical.colour, grade, book: book || undefined, radical };
+});
+
+export const GRADE_NAME: Record<number, string> = {
+  1: 'Primaire 1',
+  2: 'Primaire 2',
+  3: 'Primaire 3',
+  4: 'Primaire 4',
+  5: 'Primaire 5',
+  6: 'Primaire 6',
+  8: 'Collège/lycée',
+  9: 'Hors jōyō (livre)',
+};
+
+/** The kanji boards: the radicals of 1–2 strokes, 3, 4, 5, 6, 7, and 8 or more (7 boards of 170–590 kanji). */
+const KANJI_SPANS: [string, number, number][] = [
+  ['1–2 traits', 1, 2],
+  ['3 traits', 3, 3],
+  ['4 traits', 4, 4],
+  ['5 traits', 5, 5],
+  ['6 traits', 6, 6],
+  ['7 traits', 7, 7],
+  ['8 traits et plus', 8, 17],
+];
+
+function kanjiBoard(label: string, lo: number, hi: number): KeyBoard {
+  const families = RADICALS.filter((r) => r.strokes >= lo && r.strokes <= hi)
+    .map((r) => ({ id: r.number, head: r.char, headVariant: r.variant || undefined, label: `${r.number} · ${r.meaning}`, colour: r.colour, items: KANJI.filter((k) => k.family === r.number) }))
+    .filter((f) => f.items.length);
+  return { id: `kanji-${lo}`, title: `Kanjis des clés à ${label}`, short: `字 Clés à ${label}`, kind: 'kanji', families, items: families.flatMap((f) => f.items) };
+}
+
+const RADICAL_ITEMS: KeyItem[] = RADICALS.map((r) => ({
+  id: `radical:${r.number}`,
+  kind: 'radical',
+  text: r.char,
+  reading: r.names.join('・'),
+  meaning: r.meaning,
+  family: r.strokes,
+  colour: r.colour,
+  radical: r,
+}));
+const RADICAL_BOARD: KeyBoard = {
+  id: 'keys',
+  title: 'Les 214 clés',
+  short: '部 Les 214 clés',
+  kind: 'radical',
+  families: [...new Set(RADICALS.map((r) => r.strokes))].map((n) => ({
+    id: n,
+    head: String(n),
+    label: n === 1 ? '1 trait' : `${n} traits`,
+    colour: '#3a3a3a',
+    items: RADICAL_ITEMS.filter((i) => i.family === n),
+  })),
+  items: RADICAL_ITEMS,
+};
+
+export const KEY_BOARDS: KeyBoard[] = [RADICAL_BOARD, ...KANJI_SPANS.map(([l, lo, hi]) => kanjiBoard(l, lo, hi))];
+export const keyBoard = (id: string | undefined) => KEY_BOARDS.find((b) => b.id === id);
+
+/** Typed text as compared: lower case, accents off (but not the kana's ゛), katakana as hiragana, letters, kana and kanji only. */
+export const keyText = (s: string) => toHiragana(s.normalize('NFKD').replace(/[̀-ͯ]/g, '').normalize('NFKC').toLowerCase()).replace(/[^a-z0-9぀-ゟー㐀-鿿⺀-⿕]/g, '');
+
+/** Its meanings, each sense on its own ("second, crochet": second, crochet), and the whole. */
+function senses(meaning: string): string[] {
+  const parts = meaning.split(/[,;/]\s*/).map((s) => s.replace(/\(.*?\)/g, '').trim());
+  return [meaning, ...parts].map(keyText).filter(Boolean);
+}
+/** Its reading or names every way they're typed: kana (either script) and romaji. */
+function readingKeys(i: KeyItem): string[] {
+  const kana = i.kind === 'radical' ? i.radical!.names : [i.reading];
+  return kana
+    .flatMap((r) => [toHiragana(r), ...romajiSpellings(toHiragana(r))])
+    .map(keyText)
+    .filter(Boolean);
+}
+
+/** To the Last: right if it's the reading (or a radical's name), or the meaning. */
+export function keyRight(i: KeyItem, typed: string): boolean {
+  const k = keyText(typed);
+  return !!k && (readingKeys(i).includes(k) || senses(i.meaning).includes(k));
+}
+
+/**
+ * Name Them All: how a square is named. A kanji by itself (typed through the IME) or its French meaning (a reading
+ * names dozens of kanji at once, so it doesn't count); a radical by its name, its meaning or its shape.
+ */
+export function nameKeys(i: KeyItem): string[] {
+  const own = [i.text, ...(i.radical && i.kind === 'radical' && i.radical.variant ? [i.radical.variant] : [])].map(keyText);
+  return [...new Set([...own, ...senses(i.meaning), ...(i.kind === 'radical' ? readingKeys(i) : [])])].filter(Boolean);
+}
+
+/** Its best and reward keys (learning keys: jlpt-…, "ntl:jlpt-…" for Name Them All). */
+export const lastKey = (b: KeyBoard) => `jlpt-keys:${b.id}`;
+export const nameKey = (b: KeyBoard) => `ntl:jlpt-keys-${b.id}`;
+
+// ----- the families kept on the board, and its bands packed or not (the player's choice, on this device) -----
+
+export interface BoardView {
+  /** Families taken off the board. */
+  off: number[];
+  /** Families one after the other, without starting each on a new line. */
+  packed: boolean;
+}
+const viewKey = (b: KeyBoard) => `omnidle-jlpt-keys-view:${b.id}`;
+export function loadView(b: KeyBoard): BoardView {
+  try {
+    const v = JSON.parse(localStorage.getItem(viewKey(b)) ?? 'null') as BoardView | null;
+    if (v && Array.isArray(v.off)) return { off: v.off.filter((n) => b.families.some((f) => f.id === n)), packed: !!v.packed };
+  } catch {
+    // The whole board.
+  }
+  return { off: [], packed: false };
+}
+export function saveView(b: KeyBoard, v: BoardView) {
+  try {
+    localStorage.setItem(viewKey(b), JSON.stringify(v));
+  } catch {
+    // Not kept, that's all.
+  }
+}
+
+// ----- To the Last's progress, per board -----
+
+const storeKey = (b: KeyBoard) => `omnidle-jlpt-last:keys-${b.id}`;
+export const freshKeys = (b: KeyBoard): LastProgress => ({
+  left: shuffle(
+    b.items.map((i) => i.id),
+    mulberry32(hashString(`${b.id}-${Date.now()}`)),
+  ),
+  right: 0,
+  wrong: 0,
+});
+export function loadKeys(b: KeyBoard): LastProgress {
+  const ids = new Set(b.items.map((i) => i.id));
+  try {
+    const v = JSON.parse(localStorage.getItem(storeKey(b)) ?? 'null') as LastProgress | null;
+    if (v && Array.isArray(v.left)) return { left: v.left.filter((id) => ids.has(id)), right: v.right ?? 0, wrong: v.wrong ?? 0 };
+  } catch {
+    // A fresh start.
+  }
+  return freshKeys(b);
+}
+export function saveKeys(b: KeyBoard, p: LastProgress) {
+  try {
+    localStorage.setItem(storeKey(b), JSON.stringify(p));
+  } catch {
+    // Not kept, that's all.
+  }
+}
+/** The next one asked comes first among the families kept: moved to the front of what's left. */
+export function keptFirst(p: LastProgress, kept: (id: string) => boolean): LastProgress {
+  const i = p.left.findIndex(kept);
+  if (i <= 0) return p;
+  const left = [...p.left];
+  const [x] = left.splice(i, 1);
+  return { ...p, left: [x, ...left] };
+}
+
+export const KEYS_SOURCE =
+  'D’après ton « Tableau des kanjis » (Les kanjis dans la tête) : clés, lectures, niveaux et n° du livre de KANJIDIC2 et JMdict (EDRDG, CC BY-SA 4.0). Les 12 clés sans kanji jōyō : JMdict / KANJIDIC via jisho.org.';
+
+export { afterAnswer };

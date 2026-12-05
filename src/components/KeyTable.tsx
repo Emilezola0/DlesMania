@@ -1,0 +1,178 @@
+// The owner's kanji table, for the boards of src/arcade/kanjiKeys.ts (To the Last, src/pages/JlptKeys.tsx, and Name
+// Them All, src/pages/JlptKeysName.tsx): one band per family, its head square first (thick border), its squares after,
+// in the table's colours. The player keeps or takes off families, and packs the bands without starting each on a new
+// line (the owner's request). All in French, but what's learnt.
+import { GRADE_NAME, type BoardView, type KeyBoard, type KeyFamily, type KeyItem } from '../arcade/kanjiKeys';
+
+/** A square's card: the kanji or radical, its reading or names, what it means, and where it comes from. */
+export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void }) {
+  const r = item.radical!;
+  return (
+    <div className="page mx-auto flex max-w-md items-center gap-4 rounded-md p-4">
+      <span lang="ja" className="grid size-16 shrink-0 place-items-center rounded border border-black/25 font-serif text-4xl font-bold text-[#141414]" style={{ background: item.colour }}>
+        {item.text}
+      </span>
+      <div className="min-w-0 text-left">
+        <p lang="ja" className="text-lg text-ink-soft">
+          {item.reading}
+        </p>
+        <p className="font-semibold">{item.meaning}</p>
+        <p className="text-sm text-ink-faint">
+          {item.kind === 'kanji' ? (
+            <>
+              Clé {r.number} <span lang="ja">{r.char}</span> ({r.meaning}) · {GRADE_NAME[item.grade!]}
+              {item.book ? ` · n° ${item.book} du livre` : ''}
+            </>
+          ) : (
+            <>
+              Clé {r.number} · {r.strokes} trait{r.strokes > 1 ? 's' : ''}
+              {r.variant && (
+                <>
+                  {' '}
+                  · aussi <span lang="ja">{r.variant}</span>
+                </>
+              )}
+            </>
+          )}
+        </p>
+      </div>
+      <button type="button" onClick={() => onClose()} className="ml-auto self-start text-ink-faint hover:text-ink" aria-label="Fermer">
+        ✕
+      </button>
+    </div>
+  );
+}
+
+/** Which families are on the board, and whether the bands are packed: the player's choice. */
+export function BoardOptions({ board, view, onChange, locked }: { board: KeyBoard; view: BoardView; onChange: (v: BoardView) => void; locked?: boolean }) {
+  const off = new Set(view.off);
+  const kept = board.families.filter((f) => !off.has(f.id));
+  const toggle = (f: KeyFamily) => onChange({ ...view, off: off.has(f.id) ? view.off.filter((n) => n !== f.id) : [...view.off, f.id] });
+  return (
+    <details className="page rounded-md p-3 text-sm">
+      <summary className="cursor-pointer font-display font-bold">
+        {board.kind === 'kanji' ? 'Clés' : 'Groupes'} gardées : {kept.length} / {board.families.length} · {kept.reduce((n, f) => n + f.items.length, 0)} cases
+      </summary>
+      <div className="mt-3 space-y-3">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={view.packed} onChange={(e) => onChange({ ...view, packed: e.target.checked })} />
+          Coller les clés les unes aux autres, sans sauter de ligne
+        </label>
+        {locked ? (
+          <p className="text-ink-faint">Les clés se choisissent avant de commencer.</p>
+        ) : (
+          <>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => onChange({ ...view, off: [] })} className="btn-paper rounded-full px-3 py-1 font-semibold">
+                Tout garder
+              </button>
+              <button type="button" onClick={() => onChange({ ...view, off: board.families.map((f) => f.id) })} className="btn-paper rounded-full px-3 py-1 font-semibold">
+                Tout enlever
+              </button>
+            </div>
+            <ul className="flex flex-wrap gap-1.5">
+              {board.families.map((f) => (
+                <li key={f.id}>
+                  <button
+                    type="button"
+                    aria-pressed={!off.has(f.id)}
+                    onClick={() => toggle(f)}
+                    title={f.label}
+                    className={`inline-flex items-center gap-1.5 rounded-full border-2 px-2.5 py-0.5 ${off.has(f.id) ? 'border-rule-strong opacity-50 line-through' : 'border-ink'}`}
+                  >
+                    <span lang="ja" className="inline-grid size-6 place-items-center rounded font-serif font-bold text-[#141414]" style={{ background: board.kind === 'kanji' ? f.colour : '#e8e8e8' }}>
+                      {f.head}
+                    </span>
+                    <span className="text-xs text-ink-faint">{f.items.length}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </details>
+  );
+}
+
+/**
+ * The board: each kept family a band, its head square at the start of a line (or right after the band before, packed).
+ * A kanji shows once found (with its reading); a radical always shows, faded until named. `missed`: a dashed red border.
+ */
+export function KeyTable({
+  board,
+  view,
+  shown,
+  current,
+  missed,
+  onLook,
+}: {
+  board: KeyBoard;
+  view: BoardView;
+  shown: (i: KeyItem) => boolean;
+  current?: string;
+  missed?: (i: KeyItem) => boolean;
+  onLook: (i: KeyItem) => void;
+}) {
+  const off = new Set(view.off);
+  const families = board.families.filter((f) => !off.has(f.id));
+  if (!families.length) return <p className="text-center text-sm text-ink-faint">Aucune clé gardée : choisis-en au moins une.</p>;
+  return (
+    <div className="grid gap-[3px]" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(46px, 1fr))' }}>
+      {families.map((f) => [
+        <div
+          key={`h${f.id}`}
+          title={f.label}
+          className={`relative flex aspect-square flex-col items-center justify-center rounded-[3px] border-[3px] border-black ${board.kind === 'kanji' ? 'text-[#141414]' : 'text-white'}`}
+          style={{ background: f.colour, gridColumnStart: view.packed ? undefined : 1 }}
+        >
+          <span className="absolute left-0.5 top-0 text-[8px] font-bold leading-tight opacity-70">{board.kind === 'kanji' ? f.id : ''}</span>
+          {board.kind === 'kanji' ? (
+            <>
+              <span lang="ja" className="font-serif text-xl font-bold leading-none sm:text-2xl">
+                {f.head}
+              </span>
+              {f.headVariant && (
+                <span lang="ja" className="font-serif text-xs font-bold leading-none opacity-80">
+                  {f.headVariant}
+                </span>
+              )}
+            </>
+          ) : (
+            <>
+              <span className="font-serif text-xl font-bold leading-none">{f.head}</span>
+              <span className="text-[8px] leading-none">trait{f.head === '1' ? '' : 's'}</span>
+            </>
+          )}
+        </div>,
+        ...f.items.map((i) => {
+          const open = shown(i);
+          const here = i.id === current;
+          const visible = open || i.kind === 'radical';
+          return (
+            <button
+              type="button"
+              key={i.id}
+              disabled={!open}
+              onClick={() => onLook(i)}
+              title={open ? `${i.text} · ${i.reading} · ${i.meaning}` : undefined}
+              className={`relative flex aspect-square min-w-0 flex-col items-center justify-center overflow-hidden rounded-[3px] border text-[#141414] transition ${here ? 'z-10 scale-125 border-2 border-[#141414] shadow-lg' : missed?.(i) ? 'border-2 border-dashed border-[#c0392b]' : 'border-black/25'} ${open ? 'animate-pop cursor-pointer hover:brightness-95' : `cursor-default ${visible ? 'opacity-45' : 'opacity-30'}`}`}
+              style={{ background: i.colour }}
+            >
+              {visible && (
+                <span lang="ja" className="font-serif text-xl font-bold leading-none sm:text-2xl">
+                  {i.text}
+                </span>
+              )}
+              {open && (
+                <span lang="ja" className="max-w-full truncate px-0.5 text-[8px] leading-tight sm:text-[9px]">
+                  {i.kind === 'radical' ? i.radical!.names[0] : i.reading}
+                </span>
+              )}
+            </button>
+          );
+        }),
+      ])}
+    </div>
+  );
+}

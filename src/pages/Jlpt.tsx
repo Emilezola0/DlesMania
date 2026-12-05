@@ -6,6 +6,7 @@ import { JLPT_LEVELS, JLPT_SOURCE, JLPT_THEMES, KANA_DECKS, jlptDeck, jlptEntry,
 import { addDays, formatLong, todayKey } from '../lib/date';
 import { NAME_LISTS } from '../arcade/lists';
 import { ELEMENTS, loadElements } from '../arcade/elements';
+import { KEY_BOARDS, loadKeys } from '../arcade/kanjiKeys';
 import { KANA_KINDS, LAST_KINDS, LAST_KIND_LABEL, lastItems, loadLast } from '../arcade/toTheLast';
 import { Customise, useCustomPicks } from '../components/Customise';
 import { celebrateBig, shake } from '../lib/fx';
@@ -1096,6 +1097,15 @@ function NameThemAllRow() {
             <span className="text-xs font-normal text-ink-faint">{score('jlpt-elements', ELEMENTS.length)}</span>
           </Link>
         </li>
+        {/* The owner's kanji table: the 214 radicals, and the kanji under them, board by board (src/arcade/kanjiKeys.ts). */}
+        {KEY_BOARDS.map((b) => (
+          <li key={b.id}>
+            <Link to={`/jlpt-keys/${b.id}/name`} className="btn-paper inline-flex items-center gap-2 rounded-full px-4 py-2 font-display text-sm font-bold">
+              {b.short}
+              <span className="text-xs font-normal text-ink-faint">{score(`jlpt-keys-${b.id}`, b.items.length)}</span>
+            </Link>
+          </li>
+        ))}
         {themes.map((l) => (
           <li key={l.id}>
             <Link to={`/name-them-all/${l.id}`} className="btn-paper inline-flex items-center gap-2 rounded-full px-4 py-2 font-display text-sm font-bold">
@@ -1170,6 +1180,26 @@ function ToTheLastRow() {
                     {ELEMENTS.length - loadElements().left.length}/{ELEMENTS.length}
                   </span>
                 </Link>
+              </td>
+            </tr>
+            {/* The owner's kanji table: the 214 radicals, and the kanji under them, board by board (src/arcade/kanjiKeys.ts). */}
+            <tr>
+              <th className="pr-3 text-left align-top font-display" lang="ja">
+                部首
+              </th>
+              <td className="p-1" colSpan={3}>
+                <ul className="flex flex-wrap gap-2">
+                  {KEY_BOARDS.map((b) => (
+                    <li key={b.id}>
+                      <Link to={`/jlpt-keys/${b.id}`} className="btn-paper inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-display font-bold">
+                        {b.short}
+                        <span className="text-xs font-normal text-ink-faint">
+                          {b.items.length - loadKeys(b).left.length}/{b.items.length}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </td>
             </tr>
           </tbody>

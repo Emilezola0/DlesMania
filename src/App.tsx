@@ -36,6 +36,8 @@ const ToTheLast = lazy(() => import('./pages/ToTheLast'));
 const JlptElements = lazy(() => import('./pages/JlptElements'));
 const JlptElementsName = lazy(() => import('./pages/JlptElementsName'));
 const JlptPhrases = lazy(() => import('./pages/JlptPhrases'));
+const JlptKeys = lazy(() => import('./pages/JlptKeys'));
+const JlptKeysName = lazy(() => import('./pages/JlptKeysName'));
 const QuickSort = lazy(() => import('./pages/QuickSort'));
 const SixDegrees = lazy(() => import('./pages/SixDegrees'));
 const Expedition = lazy(() => import('./pages/Expedition'));
@@ -82,6 +84,8 @@ export default function App() {
         <Route path="jlpt-elements" element={<JlptElements />} />
         <Route path="jlpt-elements/name" element={<JlptElementsName />} />
         <Route path="jlpt-phrases/:theme" element={<JlptPhrases />} />
+        <Route path="jlpt-keys/:board" element={<JlptKeys />} />
+        <Route path="jlpt-keys/:board/name" element={<JlptKeysName />} />
         <Route path="jlpt/:deck" element={<Jlpt />} />
         <Route path="jlpt/list/:level" element={<Jlpt />} />
         <Route path="jlpt/books/:id" element={<JlptBook />} />

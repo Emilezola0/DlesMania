@@ -1,0 +1,213 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { KEYS_SOURCE, afterAnswer, freshKeys, keptFirst, keyBoard, keyRight, lastKey, loadKeys, loadView, saveKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
+import { BoardOptions, KeyCard, KeyTable } from '../components/KeyTable';
+import { celebrateBig, shake } from '../lib/fx';
+import { sfx } from '../lib/sfx';
+import { useProgress } from '../store/progress';
+
+const REVEAL_MS = 1300;
+/** /jlpt-keys/:board — To the Last on a board of the kanji table: every square, one at a time, until none is left. */
+export default function JlptKeys() {
+  const board = keyBoard(useParams().board);
+  if (!board) return <Navigate to="/jlpt" replace />;
+  return <Game key={board.id} board={board} />;
+}
+
+function Game({ board }: { board: KeyBoard }) {
+  const recordBest = useProgress((s) => s.recordBest);
+  const payCleared = useProgress((s) => s.payCleared);
+  const [view, setView] = useState<BoardView>(() => loadView(board));
+  const [progress, setProgress] = useState(() => loadKeys(board));
+  const [typed, setTyped] = useState('');
+  const [state, setState] = useState<'guess' | 'right' | 'wrong'>('guess');
+  const [clearPay, setClearPay] = useState(-1);
+  const [look, setLook] = useState<KeyItem | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const arena = useRef<HTMLDivElement>(null);
+
+  const byId = new Map(board.items.map((i) => [i.id, i]));
+  const off = new Set(view.off);
+  const kept = (id: string) => !off.has(byId.get(id)!.family);
+  // The one asked: the first left among the families kept.
+  const ordered = keptFirst(progress, kept);
+  const entry = ordered.left.length && kept(ordered.left[0]) ? byId.get(ordered.left[0]) : undefined;
+  const left = new Set(progress.left);
+  const total = board.items.length;
+  const keptTotal = board.items.filter((i) => kept(i.id)).length;
+  const keptLeft = progress.left.filter(kept).length;
+
+  useEffect(() => {
+    if (state === 'guess') field.current?.focus({ preventScroll: true });
+  }, [state, entry?.id]);
+
+  const changeView = (v: BoardView) => {
+    setView(v);
+    saveView(board, v);
+  };
+  const move = (right: boolean) => {
+    const next = afterAnswer(ordered, right);
+    setProgress(next);
+    saveKeys(board, next);
+    setTyped('');
+    setState('guess');
+    if (!next.left.length) {
+      sfx.streak();
+      celebrateBig();
+      recordBest(lastKey(board), total, { won: true });
+      setClearPay(payCleared(lastKey(board), total));
+    }
+  };
+  const submit = () => {
+    if (!entry || state !== 'guess' || !typed.trim()) return;
+    if (keyRight(entry, typed)) {
+      sfx.correct();
+      setState('right');
+      window.setTimeout(() => move(true), REVEAL_MS);
+    } else {
+      sfx.wrong();
+      shake(arena.current, 8, 380);
+      setState('wrong');
+    }
+  };
+  const restart = () => {
+    sfx.click();
+    const p = freshKeys(board);
+    setProgress(p);
+    saveKeys(board, p);
+    setState('guess');
+    setTyped('');
+    setLook(null);
+  };
+
+  const done = total - progress.left.length;
+  const shown = (i: KeyItem) => !left.has(i.id) || (state !== 'guess' && i.id === entry?.id);
+  const radical = board.kind === 'radical';
+  return (
+    <div lang="fr" className="mx-auto max-w-5xl space-y-5">
+      <div className="mx-auto max-w-2xl">
+        <Link to="/jlpt" className="font-display text-sm font-semibold tracking-wider text-ink-soft hover:text-ink">
+          ← Japonais
+        </Link>
+        <h1 className="text-5xl font-bold leading-tight sm:text-6xl">Jusqu&apos;au dernier</h1>
+        <p className="mt-1 flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-ink px-3 py-1 font-display text-lg font-bold text-paper" lang="ja">
+            {radical ? '部首' : '漢字'}
+          </span>
+          <span className="rounded-full border-2 border-ink px-3 py-0.5 font-display text-lg font-bold">{board.title}</span>
+        </p>
+        <p className="text-sm text-ink-soft">
+          {radical
+            ? `Les 214 clés, une par une : donne son nom (en kana ou en romaji) ou ce qu'elle veut dire.`
+            : `Les ${total} kanjis de ces clés, un par un : donne sa lecture (en kana ou en romaji) ou ce qu'il veut dire.`}{' '}
+          Bonne réponse, il prend sa place dans le tableau pour de bon ; mauvaise, il revient un peu plus tard. Garde seulement les clés que tu veux travailler ; ta progression est gardée sur cet
+          appareil.
+        </p>
+      </div>
+      <div className="mx-auto max-w-2xl space-y-1">
+        <div className="flex items-end justify-between font-display text-sm text-ink-soft">
+          <span>
+            <span className="font-serif text-2xl font-bold text-ink">{done}</span> / {total} trouvés
+            {keptTotal < total && ` · ${keptLeft} restants dans les clés gardées`}
+          </span>
+          <span>
+            ✓ {progress.right} · ✗ {progress.wrong}
+          </span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-tile">
+          <div className="h-full rounded-full bg-hit transition-all" style={{ width: `${(done / total) * 100}%` }} />
+        </div>
+      </div>
+      <div className="mx-auto max-w-2xl">
+        <BoardOptions board={board} view={view} onChange={changeView} />
+      </div>
+
+      {!progress.left.length ? (
+        <div className="page mx-auto max-w-2xl space-y-3 rounded-md p-8 text-center">
+          <p className="font-serif text-5xl">🎉</p>
+          <p className="font-display text-xl font-bold">Les {total} trouvés — jusqu&apos;au dernier.</p>
+          <p className="text-sm text-ink-soft">
+            {progress.right} bonnes réponses, {progress.wrong} erreurs en chemin.
+          </p>
+          {clearPay > 0 && <p className="animate-pop font-display text-lg font-bold text-ochre">🏆 +{clearPay} DleCoins pour l&apos;avoir rempli en entier !</p>}
+          <button type="button" onClick={restart} className="btn-ink rounded-md px-6 py-3 font-display font-bold tracking-wider">
+            Recommencer
+          </button>
+        </div>
+      ) : !entry ? (
+        <div className="page mx-auto max-w-2xl space-y-2 rounded-md p-6 text-center">
+          <p className="font-display text-lg font-bold">{keptTotal ? 'Toutes les clés gardées sont trouvées !' : 'Aucune clé gardée.'}</p>
+          <p className="text-sm text-ink-soft">Garde d&apos;autres clés pour continuer : il en reste {progress.left.length} à trouver.</p>
+        </div>
+      ) : (
+        <div className="mx-auto max-w-2xl space-y-3">
+          <p className="font-display text-2xl font-bold">{radical ? 'Quelle est cette clé — son nom ou son sens ?' : 'Comment se lit ce kanji — ou que veut-il dire ?'}</p>
+          <div ref={arena} className="page flex flex-col items-center gap-2 rounded-md p-6 text-center">
+            <p key={entry.id} lang="ja" className="animate-round-in font-serif text-7xl font-bold leading-tight">
+              {entry.text}
+            </p>
+            {/* Once answered: the reading under it, and what it means. */}
+            {state !== 'guess' && (
+              <>
+                <p lang="ja" className="animate-pop text-lg text-ink-soft">
+                  {entry.reading}
+                </p>
+                <p className="animate-pop text-sm text-ink-faint">
+                  {entry.meaning}
+                  {entry.kind === 'kanji' && (
+                    <>
+                      {' '}
+                      · clé <span lang="ja">{entry.radical!.char}</span> ({entry.radical!.meaning})
+                    </>
+                  )}
+                </p>
+              </>
+            )}
+            {state === 'right' && <p className="animate-pop font-display text-sm font-bold text-hit">✓ Dans le tableau</p>}
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (state === 'wrong') move(false);
+              else submit();
+            }}
+            className="flex gap-2"
+          >
+            <input
+              ref={field}
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              disabled={state !== 'guess'}
+              placeholder={radical ? 'Son nom en kana ou en romaji, ou son sens…' : 'Sa lecture en kana ou en romaji, ou son sens…'}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              name="jlpt-keys"
+              className={`min-w-0 flex-1 rounded-md border-2 bg-card px-4 py-3 text-lg outline-none focus:border-ink ${state === 'right' ? 'border-hit' : state === 'wrong' ? 'border-miss' : 'border-rule-strong'}`}
+            />
+            {state === 'wrong' ? (
+              <button type="submit" autoFocus className="btn-ink rounded-md px-5 font-display font-bold tracking-wider">
+                Suivant ↵
+              </button>
+            ) : (
+              <button type="submit" disabled={state !== 'guess' || !typed.trim()} className="btn-ink rounded-md px-5 font-display font-bold tracking-wider disabled:opacity-50">
+                ↵
+              </button>
+            )}
+          </form>
+          {state === 'wrong' && <p className="animate-pop text-center text-sm text-ink-soft">Pas cette fois — il revient un peu plus tard.</p>}
+        </div>
+      )}
+
+      <KeyTable board={board} view={view} shown={shown} current={state !== 'guess' ? entry?.id : undefined} onLook={setLook} />
+      {look && <KeyCard item={look} onClose={() => setLook(null)} />}
+      <div className="text-right">
+        <button type="button" onClick={restart} className="text-xs text-ink-faint underline hover:text-ink">
+          Recommencer le tableau
+        </button>
+      </div>
+      <p className="text-xs text-ink-faint">{KEYS_SOURCE}</p>
+    </div>
+  );
+}
