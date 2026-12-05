@@ -33,6 +33,8 @@ function LastGame({ level, kind }: { level: string; kind: string }) {
   const [state, setState] = useState<'guess' | 'right' | 'wrong'>('guess');
   const field = useRef<HTMLInputElement>(null);
   const arena = useRef<HTMLDivElement>(null);
+  // The short look at a right answer before the next: Enter cuts it short.
+  const wait = useRef(0);
 
   const entry = byId.get(progress.left[0] ?? '');
   // The same item is asked the same way until it's answered (seeded by its id and how many answers so far).
@@ -50,6 +52,7 @@ function LastGame({ level, kind }: { level: string; kind: string }) {
   const total = items.length;
 
   const move = (right: boolean) => {
+    window.clearTimeout(wait.current);
     const next = afterAnswer(progress, right);
     setProgress(next);
     saveLast(level, k, next);
@@ -69,7 +72,7 @@ function LastGame({ level, kind }: { level: string; kind: string }) {
       sfx.correct();
       setState('right');
       // A grammar point waits for Next: its meaning and examples are there to be read.
-      if (ask !== 'pattern') window.setTimeout(() => move(true), REVEAL_MS);
+      if (ask !== 'pattern') wait.current = window.setTimeout(() => move(true), REVEAL_MS);
     } else {
       sfx.wrong();
       shake(arena.current, 8, 380);
@@ -184,7 +187,7 @@ function LastGame({ level, kind }: { level: string; kind: string }) {
               name="jlpt-last"
               className={`min-w-0 flex-1 rounded-md border-2 bg-card px-4 py-3 text-lg outline-none focus:border-ink ${state === 'right' ? 'border-hit' : state === 'wrong' ? 'border-miss' : 'border-rule-strong'}`}
             />
-            {state === 'wrong' || (state === 'right' && ask === 'pattern') ? (
+            {state !== 'guess' ? (
               <button type="submit" autoFocus data-next className="btn-ink rounded-md px-5 font-display font-bold tracking-wider">
                 Next ↵
               </button>

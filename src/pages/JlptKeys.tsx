@@ -25,6 +25,8 @@ function Game({ board }: { board: KeyBoard }) {
   const [look, setLook] = useState<KeyItem | null>(null);
   const field = useRef<HTMLInputElement>(null);
   const arena = useRef<HTMLDivElement>(null);
+  // The short look at a right answer before the next: Enter cuts it short.
+  const wait = useRef(0);
 
   const byId = new Map(board.items.map((i) => [i.id, i]));
   const off = new Set(view.off);
@@ -46,6 +48,7 @@ function Game({ board }: { board: KeyBoard }) {
     saveView(board, v);
   };
   const move = (right: boolean) => {
+    window.clearTimeout(wait.current);
     const next = afterAnswer(ordered, right);
     setProgress(next);
     saveKeys(board, next);
@@ -63,7 +66,7 @@ function Game({ board }: { board: KeyBoard }) {
     if (keyRight(entry, typed)) {
       sfx.correct();
       setState('right');
-      window.setTimeout(() => move(true), REVEAL_MS);
+      wait.current = window.setTimeout(() => move(true), REVEAL_MS);
     } else {
       sfx.wrong();
       shake(arena.current, 8, 380);
@@ -169,6 +172,7 @@ function Game({ board }: { board: KeyBoard }) {
             onSubmit={(e) => {
               e.preventDefault();
               if (state === 'wrong') move(false);
+              else if (state === 'right') move(true);
               else submit();
             }}
             className="flex gap-2"
@@ -186,8 +190,8 @@ function Game({ board }: { board: KeyBoard }) {
               name="jlpt-keys"
               className={`min-w-0 flex-1 rounded-md border-2 bg-card px-4 py-3 text-lg outline-none focus:border-ink ${state === 'right' ? 'border-hit' : state === 'wrong' ? 'border-miss' : 'border-rule-strong'}`}
             />
-            {state === 'wrong' ? (
-              <button type="submit" autoFocus className="btn-ink rounded-md px-5 font-display font-bold tracking-wider">
+            {state !== 'guess' ? (
+              <button type="submit" autoFocus data-next className="btn-ink rounded-md px-5 font-display font-bold tracking-wider">
                 Suivant ↵
               </button>
             ) : (

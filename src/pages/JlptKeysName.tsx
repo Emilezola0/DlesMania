@@ -198,7 +198,7 @@ function Game({ board }: { board: KeyBoard }) {
                 'Avec des clés enlevées, la partie est pour s’entraîner : record et récompense comptent le tableau entier.'
               )}
             </p>
-            <button type="button" onClick={start} disabled={!total} className="btn-ink rounded-md px-6 py-3 font-display font-bold tracking-wider disabled:opacity-50">
+            <button type="button" data-next onClick={start} disabled={!total} className="btn-ink rounded-md px-6 py-3 font-display font-bold tracking-wider disabled:opacity-50">
               Commencer
             </button>
           </div>

@@ -136,7 +136,7 @@ function Game({ list: whole }: { list: NameList }) {
           {best > 0 && <p className="text-sm text-ink-faint">Your best: {best} / {total}</p>}
           <ClearReward reward={reward} doneToday={doneToday} banned={banned.length > 0} />
           <p className="text-xs text-ink-faint">Names you rarely give are worth more: a new one 3 points, a rare one 2, a usual one 1 — and the DleCoins follow the points.</p>
-          <button type="button" onClick={start} disabled={total === 0} className="btn-ink rounded-md px-6 py-3 font-display font-bold tracking-wider disabled:opacity-50">
+          <button type="button" data-next onClick={start} disabled={total === 0} className="btn-ink rounded-md px-6 py-3 font-display font-bold tracking-wider disabled:opacity-50">
             Start
           </button>
           <div className="space-y-2 text-left">

@@ -134,7 +134,7 @@ export default function JlptElementsName() {
             <p className="text-sm text-ink-soft">
               Les trouver tous : {doneToday ? 'déjà fait aujourd’hui (une petite récompense seulement)' : <>+<Coins n={reward} /></>}
             </p>
-            <button type="button" onClick={start} className="btn-ink rounded-md px-6 py-3 font-display font-bold tracking-wider">
+            <button type="button" data-next onClick={start} className="btn-ink rounded-md px-6 py-3 font-display font-bold tracking-wider">
               Commencer
             </button>
           </div>
