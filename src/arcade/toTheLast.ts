@@ -167,20 +167,18 @@ export function saveLast(level: string, kind: LastKind, p: LastProgress) {
 }
 
 /**
- * After an answer: right, it leaves; wrong, it comes back a few items later (sooner when few are left), never
- * right away while another is left. `played`: the items being played (a board with families taken off), the
- * only ones counted.
+ * After an answer: right, it leaves; wrong, the next one asked is another one left, at random (the owner's call),
+ * and the missed one goes back among the rest, anywhere after it. `played`: the items being played (a board with
+ * families taken off), the only ones picked.
  */
 export function afterAnswer(p: LastProgress, right: boolean, played: (id: string) => boolean = () => true): LastProgress {
   const [head, ...rest] = p.left;
   if (right) return { left: rest, right: p.right + 1, wrong: p.wrong };
-  const others = rest.filter(played).length;
-  const n = Math.min(others, 4 + Math.floor(Math.random() * 6));
-  // Right after the n-th one played (at the end if none is).
-  let at = rest.length;
-  if (n > 0) {
-    let seen = 0;
-    at = rest.findIndex((id) => played(id) && ++seen === n) + 1;
-  }
-  return { left: [...rest.slice(0, at), head, ...rest.slice(at)], right: p.right, wrong: p.wrong + 1 };
+  const others = rest.filter(played);
+  // None other left: it's asked again.
+  if (!others.length) return { left: [head, ...rest], right: p.right, wrong: p.wrong + 1 };
+  const next = others[Math.floor(Math.random() * others.length)];
+  const after = rest.filter((id) => id !== next);
+  const at = Math.floor(Math.random() * (after.length + 1));
+  return { left: [next, ...after.slice(0, at), head, ...after.slice(at)], right: p.right, wrong: p.wrong + 1 };
 }
