@@ -34,6 +34,7 @@ const FranchiseWordle = lazy(() => import('./pages/FranchiseWordle'));
 const JapaneseWordle = lazy(() => import('./pages/JapaneseWordle'));
 const ToTheLast = lazy(() => import('./pages/ToTheLast'));
 const JlptElements = lazy(() => import('./pages/JlptElements'));
+const JlptElementsName = lazy(() => import('./pages/JlptElementsName'));
 const QuickSort = lazy(() => import('./pages/QuickSort'));
 const SixDegrees = lazy(() => import('./pages/SixDegrees'));
 const Expedition = lazy(() => import('./pages/Expedition'));
@@ -78,6 +79,7 @@ export default function App() {
         <Route path="jlpt" element={<Jlpt />} />
         <Route path="jlpt-last/:level/:kind" element={<ToTheLast />} />
         <Route path="jlpt-elements" element={<JlptElements />} />
+        <Route path="jlpt-elements/name" element={<JlptElementsName />} />
         <Route path="jlpt/:deck" element={<Jlpt />} />
         <Route path="jlpt/list/:level" element={<Jlpt />} />
         <Route path="jlpt/books/:id" element={<JlptBook />} />

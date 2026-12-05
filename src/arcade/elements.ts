@@ -93,6 +93,12 @@ function readings(e: ChemElement): Set<string> {
   const dropped = romajiSpellings(kana.replace(/ー/g, ''));
   return new Set([kana, kana.replace(/ー/g, ''), ...e.forms, ...roman, ...dropped].map(key).filter(Boolean));
 }
+/** Name Them All: every Japanese way to name it — its forms (水素, ホウ素/硼素), in kana (hiragana or katakana), in romaji. */
+export function elementAliases(e: ChemElement): string[] {
+  const kana = toHiragana(e.reading);
+  const plain = kana.replace(/ー/g, '');
+  return [...new Set([...e.forms, kana, plain, ...romajiSpellings(kana), ...romajiSpellings(plain)])];
+}
 function meanings(e: ChemElement): Set<string> {
   const senses = [e.meaning.en, e.meaning.fr].flatMap((m) => m.split(/,\s*/));
   return new Set([...senses, e.symbol].map(key).filter(Boolean));

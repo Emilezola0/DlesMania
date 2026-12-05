@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CATEGORY_COLOUR, CATEGORY_NAME, ELEMENTS, afterAnswer, elementAsk, elementById, elementRight, freshElements, loadElements, saveElements, type ChemElement, type ElementCategory } from '../arcade/elements';
+import { ELEMENTS, afterAnswer, elementAsk, elementById, elementRight, freshElements, loadElements, saveElements, type ChemElement } from '../arcade/elements';
+import { ElementCard, PeriodicTable, cap } from '../components/PeriodicTable';
 import { hashString } from '../lib/rng';
 import { celebrateBig, shake } from '../lib/fx';
 import { sfx } from '../lib/sfx';
 import { useProgress } from '../store/progress';
 
 const REVEAL_MS = 1300;
-/** A name as the table writes it: Hydrogène. */
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const KEY = 'jlpt-last:elements';
 // All in French, the whole page (the owner's call): only the names to learn are in Japanese.
 const QUESTION = { meaning: 'Quel élément est-ce — ou comment se lit-il ?', reading: 'Comment se lit-il ?' };
@@ -173,91 +172,13 @@ export default function JlptElements() {
       )}
 
       <PeriodicTable shown={shown} current={state !== 'guess' ? entry?.id : undefined} onLook={setLook} />
-      {look && (
-        <div className="page mx-auto flex max-w-md items-center gap-4 rounded-md p-4">
-          <span className="grid size-16 shrink-0 place-items-center rounded font-sans text-2xl font-bold normal-case text-[#1b1530]" style={{ background: CATEGORY_COLOUR[look.category] }}>
-            {look.symbol}
-          </span>
-          <div className="min-w-0 text-left">
-            <p lang="ja" className="font-serif text-2xl font-bold">
-              {look.forms.join(' / ')}
-            </p>
-            <p lang="ja" className="text-ink-soft">
-              {look.reading}
-            </p>
-            <p className="text-sm text-ink-faint">
-              {look.number} · {cap(look.meaning.fr)} · {CATEGORY_NAME[look.category].fr}
-            </p>
-          </div>
-          <button type="button" onClick={() => setLook(null)} className="ml-auto self-start text-ink-faint hover:text-ink" aria-label="Fermer">
-            ✕
-          </button>
-        </div>
-      )}
+      {look && <ElementCard element={look} onClose={() => setLook(null)} />}
       <div className="text-right">
         <button type="button" onClick={restart} className="text-xs text-ink-faint underline hover:text-ink">
           Recommencer le tableau
         </button>
       </div>
       <p className="text-xs text-ink-faint">Noms et lectures vérifiés dans JMdict (jisho.org, CC BY-SA). Disposition et couleurs d&apos;après le tableau périodique de Wikimédia.</p>
-    </div>
-  );
-}
-
-const CATEGORIES = Object.keys(CATEGORY_COLOUR) as ElementCategory[];
-
-/**
- * The table as it's usually drawn: 18 groups, 7 periods, the lanthanides and actinides in two rows below (their
- * place marked 57–71 and 89–103). In French, as on the owner's picture (their call): a cleared element shows its name,
- * number and symbol, and opens its card (with its Japanese name) on a tap; the others are only their category's colour, faded.
- */
-function PeriodicTable({ shown, current, onLook }: { shown: (e: ChemElement) => boolean; current?: string; onLook: (e: ChemElement) => void }) {
-  return (
-    <div className="space-y-3">
-      <div className="overflow-x-auto pb-2">
-        <div className="mx-auto grid min-w-[760px] max-w-5xl gap-[3px]" style={{ gridTemplateColumns: 'repeat(18, minmax(0, 1fr))', gridTemplateRows: 'repeat(7, auto) 10px repeat(2, auto)' }}>
-          {ELEMENTS.map((e) => {
-            const open = shown(e);
-            const here = e.id === current;
-            return (
-              <button
-                type="button"
-                key={e.id}
-                disabled={!open}
-                onClick={() => onLook(e)}
-                title={open ? `${e.number} ${e.symbol} · ${e.text} (${e.reading}) · ${e.meaning.fr}` : undefined}
-                className={`relative flex aspect-[4/5] min-w-0 flex-col items-center justify-center overflow-hidden rounded-[3px] border text-[#1b1530] transition ${here ? 'z-10 scale-125 border-2 border-[#1b1530] shadow-lg' : 'border-black/25'} ${open ? 'animate-pop cursor-pointer hover:brightness-95' : 'cursor-default opacity-30'}`}
-                style={{ gridColumn: e.col, gridRow: e.row, background: CATEGORY_COLOUR[e.category] }}
-              >
-                {open && (
-                  <>
-                    <span lang="fr" className="line-clamp-2 max-w-full hyphens-auto break-words px-0.5 text-center text-[7px] leading-[1.1] sm:text-[9px]">
-                      {cap(e.meaning.fr)}
-                    </span>
-                    <span className="text-[8px] font-bold leading-none sm:text-[10px]">{e.number}</span>
-                    <span className="font-sans text-sm font-bold normal-case leading-none sm:text-lg">{e.symbol}</span>
-                  </>
-                )}
-              </button>
-            );
-          })}
-          {/* Where the lanthanides and actinides go. */}
-          <span className="flex items-center justify-center rounded-[3px] border border-black/25 text-[9px] font-bold text-[#1b1530]" style={{ gridColumn: 3, gridRow: 6, background: CATEGORY_COLOUR.lanthanide }}>
-            57–71
-          </span>
-          <span className="flex items-center justify-center rounded-[3px] border border-black/25 text-[9px] font-bold text-[#1b1530]" style={{ gridColumn: 3, gridRow: 7, background: CATEGORY_COLOUR.actinide }}>
-            89–103
-          </span>
-        </div>
-      </div>
-      <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-ink-soft">
-        {CATEGORIES.map((c) => (
-          <li key={c} className="flex items-center gap-1">
-            <span className="inline-block size-3 rounded-sm border border-black/25" style={{ background: CATEGORY_COLOUR[c] }} />
-            {CATEGORY_NAME[c].fr}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

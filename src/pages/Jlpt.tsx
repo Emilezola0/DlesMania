@@ -1088,6 +1088,13 @@ function NameThemAllRow() {
         </table>
       </div>
       <ul className="flex flex-wrap gap-2">
+        {/* The periodic table: every element's Japanese name, on the table as it's drawn (src/pages/JlptElementsName.tsx). */}
+        <li>
+          <Link to="/jlpt-elements/name" className="btn-paper inline-flex items-center gap-2 rounded-full px-4 py-2 font-display text-sm font-bold">
+            ⚗ Tableau périodique
+            <span className="text-xs font-normal text-ink-faint">{score('jlpt-elements', ELEMENTS.length)}</span>
+          </Link>
+        </li>
         {themes.map((l) => (
           <li key={l.id}>
             <Link to={`/name-them-all/${l.id}`} className="btn-paper inline-flex items-center gap-2 rounded-full px-4 py-2 font-display text-sm font-bold">
