@@ -1,24 +1,15 @@
 // The owner's kanji table (5 December 2026, the owner's request): the 2 136 jōyō kanji and the 77 more of « Les kanjis
 // dans la tête », one band per radical as the owner's « Tableau des kanjis » lays them out and colours them, cut into
 // boards by the radical's strokes; and the 214 radicals themselves, grouped by their strokes. For To the Last and Name
-// Them All, like the periodic table (src/arcade/elements.ts). Data: src/data/jlpt-kanji-keys.json (KANJIDIC2 / JMdict).
+// Them All, like the periodic table (src/arcade/elements.ts). Data: src/data/jlpt-kanji-keys.json and src/data/jlpt-radicals.json (KANJIDIC2 / JMdict).
 // All in French, like the periodic table: only what's learnt is Japanese.
 import data from '../data/jlpt-kanji-keys.json';
 import { hashString, mulberry32, shuffle } from '../lib/rng';
 import { romajiSpellings, toHiragana } from '../lib/romaji';
+import { RADICALS, type Radical } from './radicals';
 import { afterAnswer, type LastProgress } from './toTheLast';
 
-export interface Radical {
-  number: number;
-  char: string;
-  /** Its other shape inside a kanji (氵 for 水), if it has one. */
-  variant: string;
-  /** Its names in kana (ひと・にんべん). */
-  names: string[];
-  meaning: string;
-  strokes: number;
-  colour: string;
-}
+export { RADICALS, type Radical };
 
 /** A square of a board: a kanji (asked its reading or meaning) or a radical (asked its name or meaning). */
 export interface KeyItem {
@@ -58,18 +49,8 @@ export interface KeyBoard {
   items: KeyItem[];
 }
 
-type RawRadical = [number, string, string, string, string, number, string];
 type RawKanji = [string, number, number, string, string, number];
 
-export const RADICALS: Radical[] = (data.radicals as RawRadical[]).map(([number, char, variant, names, meaning, strokes, colour]) => ({
-  number,
-  char,
-  variant,
-  names: names.split('・'),
-  meaning,
-  strokes,
-  colour,
-}));
 const RADICAL = new Map(RADICALS.map((r) => [r.number, r]));
 
 const KANJI: KeyItem[] = (data.kanji as RawKanji[]).map(([k, r, grade, reading, meaning, book]) => {

@@ -3,7 +3,7 @@
 // odds the harder the difficulty it was won at.
 import { bossKey, type BossDifficulty } from '../store/progress';
 import type { Domain } from '../types';
-import { COLLECTIBLE, RARITIES, type Card, type Rarity } from './cards';
+import { COLLECTIBLE, OPEN_SETS, RARITIES, type Card, type Rarity } from './cards';
 import { clampGolden, clampOmniPity, clampPity, GOLDEN, goldenNext, omniLuck, PITY_MAX, PITY_PACKS, PITY_STEP, PITY_TOP_SHARE, pityLuck } from './economy';
 // The numbers and the packs' looks live in src/data/tuning/packs.json (edited from the dev-only #/admin page).
 import T from '../data/tuning/packs.json';
@@ -41,14 +41,14 @@ export interface Pack {
   pool: (c: Card) => boolean;
   /** Franchise packs: the boss to beat first. */
   boss?: string;
-  /** A set's pack with no boss to beat (the periodic table): open from the start. */
+  /** A set's pack with no boss to beat (the periodic table, the kanji radicals): open from the start. */
   open?: boolean;
   domain?: Domain;
 }
 
 const DOMAIN_PACKS = T.domain.packs as { domain: Domain; name: string; icon: string; colors: [string, string] }[];
 
-export function packsFor(sets: { id: string; franchise: string; domain: Domain; guardian: { color?: string; image?: string }; open?: boolean }[]): Pack[] {
+export function packsFor(sets: { id: string; franchise: string; domain: Domain; guardian: { color?: string; image?: string }; open?: boolean; blurb?: string }[]): Pack[] {
   return [
     { id: 'general', ...T.general, colors: T.general.colors as [string, string], pool: () => true },
     ...DOMAIN_PACKS.map((d) => ({
@@ -58,15 +58,15 @@ export function packsFor(sets: { id: string; franchise: string; domain: Domain; 
       cost: T.domain.cost,
       icon: d.icon,
       colors: d.colors,
-      // The periodic table sits with the Japanese words but isn't an anime card: not in a domain's packs.
-      pool: (c: Card) => c.domain === d.domain && c.set !== 'elements',
+      // The periodic table and the kanji radicals sit with the Japanese words but aren't anime cards: not in a domain's packs.
+      pool: (c: Card) => c.domain === d.domain && !OPEN_SETS.has(c.set),
       domain: d.domain,
     })),
     ...sets.map((s) => ({
       id: `set:${s.id}`,
-      // The periodic table's pack speaks French, like everything about it (the owner's call).
+      // The open sets' packs (the periodic table, the kanji radicals) speak French, like everything about them (the owner's call).
       name: s.open ? `Paquet ${s.franchise}` : `${s.franchise} pack`,
-      blurb: s.open ? `Cinq cartes du ${s.franchise.toLowerCase()} uniquement.` : `Five ${s.franchise} cards only.`,
+      blurb: s.blurb ?? `Five ${s.franchise} cards only.`,
       cost: T.franchise.cost,
       icon: T.franchise.icon,
       colors: [s.guardian.color ?? T.franchise.color, T.franchise.secondColor] as [string, string],

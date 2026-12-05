@@ -25,6 +25,8 @@ import { withFrench } from '../lib/langNow';
 import { kanjiPicture } from '../lib/kanji';
 import { elementPicture, elementScene, type ElementScene } from '../lib/elementArt';
 import { CATEGORY_COLOUR, CATEGORY_NAME, ELEMENTS } from '../arcade/elements';
+import { radicalPicture, radicalScene, type RadicalScene } from '../lib/radicalArt';
+import { RADICALS } from '../arcade/radicals';
 import type { Domain } from '../types';
 import { VAULTED } from './upgrades';
 
@@ -1580,6 +1582,73 @@ const ELEMENT_CARDS: Card[] = (() => {
   return cards;
 })();
 
+/**
+ * The 214 kanji radicals (the owner's request, 5 December 2026): a set of their own like the periodic table's, apart
+ * from the Japanese one, with no boss to beat for its pack. A card for each radical, drawn as its head square in the
+ * owner's kanji table (src/lib/radicalArt.ts), in French but its names. No poll of favourite radicals exists: rarity
+ * follows the ones learners know best (the radicals the most jōyō kanji are filed under: Wikipedia's "List of kanji
+ * radicals by frequency", the count in the owner's table) and the coolest, famous kanji themselves (the dragon, the oni,
+ * the sword; fire, water and wood of the days of the week; the zodiac's animals). Above them, three special editions:
+ * the dragon (omni), the oni and the katana (mythics).
+ */
+export const RADICAL_SET = { id: 'radicals', franchise: 'Clés des kanjis', domain: 'anime' as Domain };
+const RADICAL_RARITY: Record<number, Rarity> = Object.fromEntries([
+  // 竜 鬼 刀 水 火 木 人 心
+  ...[212, 194, 18, 85, 86, 75, 9, 61].map((n) => [n, 'legendary']),
+  // 手 口 日 月 金 土 山 雨 風 言 糸 女 子 目 馬 魚
+  ...[64, 30, 72, 74, 167, 32, 46, 173, 182, 149, 120, 38, 39, 109, 187, 195].map((n) => [n, 'epic']),
+  // 艸 辵 肉 宀 貝 阜 竹 力 禾 頁 衣 田 犬 大 石 玉 車 一 鳥 虫 羽 飛 音 骨 血 歯 亀 鼠 虍 門 食 米 弓 矢 白 黒 赤 青 牛 羊
+  ...[140, 162, 130, 40, 154, 170, 118, 19, 115, 181, 145, 102, 94, 37, 112, 96, 159, 1, 196, 142, 124, 183, 180, 188, 143, 211, 213, 208, 141, 169, 184, 119, 57, 111, 106, 203, 155, 174, 93, 123].map((n) => [n, 'rare']),
+]);
+const RADICAL_TOP: { number: number; rarity: Rarity; scene: RadicalScene; title: string; line: string; voice: string }[] = [
+  {
+    number: 212,
+    rarity: 'omni',
+    scene: 'dragon',
+    title: 'Dragon céleste',
+    line: 'Dans les légendes japonaises, le dragon règne sur l’eau et la pluie : il dort au fond des lacs et s’envole avec l’orage. Clé 212, l’une des toutes dernières des 214.',
+    voice: 'L’orage gronde : le dragon s’éveille.',
+  },
+  {
+    number: 194,
+    rarity: 'mythic',
+    scene: 'oni',
+    title: 'Nuit des oni',
+    line: 'Cornes, crocs et massue de fer : l’ogre des contes japonais. Chaque année, au Setsubun, on le chasse des maisons en lui lançant des haricots.',
+    voice: 'Les oni dehors, le bonheur dedans !',
+  },
+  {
+    number: 18,
+    rarity: 'mythic',
+    scene: 'katana',
+    title: 'Katana',
+    line: 'La lame courbe du samouraï, son acier replié sur lui-même jusqu’à des milliers de couches. Dans un kanji, la clé se fait plus fine, sur le côté droit : 刂.',
+    voice: 'Un seul coup suffit.',
+  },
+];
+const RADICAL_CARDS: Card[] = (() => {
+  const base = { set: RADICAL_SET.id, franchise: RADICAL_SET.franchise, domain: RADICAL_SET.domain };
+  // Named by meaning and radical ("Eau 水"): two radicals can share a meaning (門 and 戸 are both a door).
+  const nameOf = (r: (typeof RADICALS)[number]) => `${capFr(r.meaning)} ${r.char}`;
+  const cards: Card[] = RADICALS.map((r, i) => {
+    const name = nameOf(r);
+    return {
+      ...base,
+      id: `radicals:${r.number}`,
+      name,
+      image: radicalPicture(r.number, r.char, r.variant, r.names.join('・'), capFr(r.meaning), r.colour),
+      rarity: FROZEN[`radicals:${r.number}`] ?? RADICAL_RARITY[r.number] ?? 'common',
+      description: `Clé n° ${r.number} des kanjis : ${r.char}${r.variant ? ` (aussi ${r.variant})` : ''}, « ${r.names.join(' / ')} » en japonais, ${r.strokes} trait${r.strokes > 1 ? 's' : ''}.`,
+      no: i + 1,
+    };
+  });
+  for (const t of RADICAL_TOP) {
+    const r = RADICALS.find((x) => x.number === t.number)!;
+    cards.push({ ...base, id: `radicals:${t.rarity}-${r.number}`, name: nameOf(r), image: radicalScene(t.scene, r.number, r.char, r.names.join('・'), capFr(r.meaning)), rarity: t.rarity, title: t.title, description: t.line, voice: t.voice, no: cards.length + 1 });
+  }
+  return cards;
+})();
+
 export const CARDS: Card[] = (() => {
   // Each name once across all sets: the first set to build it keeps it. The order below is the
   // order cards were added over time — a later addition can never take a name an earlier card has,
@@ -1668,7 +1737,7 @@ export const CARDS: Card[] = (() => {
     const b = CARD_BOSSES.find((y) => y.id === x.set);
     if (b) sets.get(b.id)!.push({ ...x, set: b.id, franchise: b.franchise, domain: b.domain });
   }
-  return [...CARD_BOSSES.flatMap((b) => sets.get(b.id)!.map((c, i) => withClip({ ...animeOnly(c), ...STRONG[c.id], rarity: FROZEN[c.id] ?? c.rarity, no: i + 1 }))), ...ELEMENT_CARDS];
+  return [...CARD_BOSSES.flatMap((b) => sets.get(b.id)!.map((c, i) => withClip({ ...animeOnly(c), ...STRONG[c.id], rarity: FROZEN[c.id] ?? c.rarity, no: i + 1 }))), ...ELEMENT_CARDS, ...RADICAL_CARDS];
 })();
 
 /**
@@ -1705,12 +1774,31 @@ export const CARD_BY_ID = new Map([...CARDS, ...GENESIS_CARDS].map((c) => [c.id,
 /** The cards still given out, the ones a complete set or album needs: all but the vaulted (src/gacha/upgrades.ts). */
 export const COLLECTIBLE: Card[] = CARDS.filter((c) => !VAULTED.has(c.id));
 
+/** A card's name and picture, for a set's face. */
+const pick = (c: Card) => ({ name: c.name, image: c.image });
+
 /** The sets, in Boss Battle order: id, franchise, kind of work, size. */
-export const SETS: { id: string; franchise: string; domain: Domain; size: number; guardian: { name: string; title?: string; color?: string; image?: string }; open?: boolean }[] = [
+export const SETS: { id: string; franchise: string; domain: Domain; size: number; guardian: { name: string; title?: string; color?: string; image?: string }; open?: boolean; blurb?: string }[] = [
   ...CARD_BOSSES.map((b) => ({ id: b.id, franchise: b.franchise, domain: b.domain, size: COLLECTIBLE.filter((c) => c.set === b.id).length, guardian: b.boss })),
   // The periodic table has no boss: its pack is open from the start (`open`), its face carbon's box.
-  { ...ELEMENT_SET, size: COLLECTIBLE.filter((c) => c.set === ELEMENT_SET.id).length, guardian: { name: 'Carbone', title: 'Tableau périodique', color: '#2f7d4f', image: ELEMENT_CARDS.find((c) => c.id === 'elements:c')!.image }, open: true },
+  {
+    ...ELEMENT_SET,
+    size: COLLECTIBLE.filter((c) => c.set === ELEMENT_SET.id).length,
+    guardian: { name: 'Carbone', title: 'Tableau périodique', color: '#2f7d4f', image: ELEMENT_CARDS.find((c) => c.id === 'elements:c')!.image },
+    open: true,
+    blurb: 'Cinq cartes du tableau périodique uniquement.',
+  },
+  // Nor have the kanji radicals: their face the dragon's square.
+  {
+    ...RADICAL_SET,
+    size: COLLECTIBLE.filter((c) => c.set === RADICAL_SET.id).length,
+    guardian: { ...pick(RADICAL_CARDS.find((c) => c.id === 'radicals:212')!), title: 'Clés des kanjis', color: '#8b1e2d' },
+    open: true,
+    blurb: 'Cinq cartes des clés des kanjis uniquement.',
+  },
 ];
-/** The sets that aren't faces (words, elements): kept out of the games that name characters. */
-export const NOT_FACES = new Set(['jlpt', ELEMENT_SET.id]);
+/** The sets with no boss, open from the start: their cards come in their own pack and the general one, not a domain's. */
+export const OPEN_SETS = new Set(SETS.filter((s) => s.open).map((s) => s.id));
+/** The sets that aren't faces (words, elements, radicals): kept out of the games that name characters. */
+export const NOT_FACES = new Set(['jlpt', ELEMENT_SET.id, RADICAL_SET.id]);
 export const setSize = (id: string) => SETS.find((s) => s.id === id)?.size ?? 0;
