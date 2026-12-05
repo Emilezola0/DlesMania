@@ -101,13 +101,15 @@ function Game({ theme }: { theme: PhraseTheme }) {
     next();
   };
 
-  // 1–4 pick an answer; Enter or Space go on once it's right.
+  // 1–4 pick an answer; Enter or Space go on once it's over (a new streak after a miss, on another phrase).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
-      if (state === 'right' && (e.key === 'Enter' || e.key === ' ')) {
+      // A focused button (🔊, Rejouer) answers the key itself.
+      if (state !== 'guess' && (e.key === 'Enter' || e.key === ' ') && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
-        next();
+        if (state === 'right') next();
+        else restart();
         return;
       }
       const i = Number(e.key) - 1;
