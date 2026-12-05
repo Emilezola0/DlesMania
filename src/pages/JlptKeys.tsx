@@ -49,7 +49,7 @@ function Game({ board }: { board: KeyBoard }) {
   };
   const move = (right: boolean) => {
     window.clearTimeout(wait.current);
-    const next = afterAnswer(ordered, right);
+    const next = afterAnswer(ordered, right, kept);
     setProgress(next);
     saveKeys(board, next);
     setTyped('');

@@ -166,10 +166,21 @@ export function saveLast(level: string, kind: LastKind, p: LastProgress) {
   }
 }
 
-/** After an answer: right, it leaves; wrong, it comes back a few items later (sooner when few are left). */
-export function afterAnswer(p: LastProgress, right: boolean): LastProgress {
+/**
+ * After an answer: right, it leaves; wrong, it comes back a few items later (sooner when few are left), never
+ * right away while another is left. `played`: the items being played (a board with families taken off), the
+ * only ones counted.
+ */
+export function afterAnswer(p: LastProgress, right: boolean, played: (id: string) => boolean = () => true): LastProgress {
   const [head, ...rest] = p.left;
   if (right) return { left: rest, right: p.right + 1, wrong: p.wrong };
-  const at = Math.min(rest.length, 4 + Math.floor(Math.random() * 6));
+  const others = rest.filter(played).length;
+  const n = Math.min(others, 4 + Math.floor(Math.random() * 6));
+  // Right after the n-th one played (at the end if none is).
+  let at = rest.length;
+  if (n > 0) {
+    let seen = 0;
+    at = rest.findIndex((id) => played(id) && ++seen === n) + 1;
+  }
   return { left: [...rest.slice(0, at), head, ...rest.slice(at)], right: p.right, wrong: p.wrong + 1 };
 }
