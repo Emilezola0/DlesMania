@@ -9,7 +9,7 @@
 //   thing from each of you, and each sees only what the OTHER must do (tell each other!). Happy days give more points;
 //   at 0 hearts it dies, and joins the Bond's past pets; then a new egg.
 import type { BondDoc } from '../cloud/bonds';
-import { CARDS, SETS } from '../gacha/cards';
+import { CARDS, NOT_FACES, SETS } from '../gacha/cards';
 
 export const MELD = {
   /** Rounds before a game is lost. */
@@ -35,7 +35,7 @@ export function normWord(s: string): string {
 
 /** Two characters to link, from the same franchise (a new game; never the JLPT's kanji, never the same character twice). */
 export function meldCards(rand: () => number = Math.random): [string, string] {
-  const sets = SETS.filter((s) => s.id !== 'jlpt' && CARDS.filter((c) => c.set === s.id).length >= 2);
+  const sets = SETS.filter((s) => !NOT_FACES.has(s.id) && CARDS.filter((c) => c.set === s.id).length >= 2);
   const set = sets[Math.floor(rand() * sets.length)].id;
   const pool = CARDS.filter((c) => c.set === set);
   const a = pool[Math.floor(rand() * pool.length)];

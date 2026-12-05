@@ -34,8 +34,8 @@ export function PackArt({ pack, className = '', shine = false, golden = false, w
       {seen && wrap && <WrapArt id={wrap.id} />}
       <div className="pack-label relative text-center">
         <p className="text-[26cqw] leading-none drop-shadow">{pack.icon}</p>
-        <p className="mt-[4cqw] px-[6cqw] font-display text-[10cqw] font-bold leading-tight drop-shadow">{pack.name.replace(' pack', '')}</p>
-        <p className="mt-[2cqw] font-display text-[6cqw] font-semibold tracking-[0.3em] opacity-80">{golden ? '★ GOLDEN ★' : '5 CARDS'}</p>
+        <p className="mt-[4cqw] px-[6cqw] font-display text-[10cqw] font-bold leading-tight drop-shadow">{pack.name.replace(' pack', '').replace(/^Paquet /, '')}</p>
+        <p className="mt-[2cqw] font-display text-[6cqw] font-semibold tracking-[0.3em] opacity-80">{golden ? '★ GOLDEN ★' : pack.open ? '5 CARTES' : '5 CARDS'}</p>
       </div>
       <div className="card-sheen pointer-events-none absolute inset-0" />
       {golden && <div className="golden-foil pointer-events-none" aria-hidden />}

@@ -41,12 +41,14 @@ export interface Pack {
   pool: (c: Card) => boolean;
   /** Franchise packs: the boss to beat first. */
   boss?: string;
+  /** A set's pack with no boss to beat (the periodic table): open from the start. */
+  open?: boolean;
   domain?: Domain;
 }
 
 const DOMAIN_PACKS = T.domain.packs as { domain: Domain; name: string; icon: string; colors: [string, string] }[];
 
-export function packsFor(sets: { id: string; franchise: string; domain: Domain; guardian: { color?: string; image?: string } }[]): Pack[] {
+export function packsFor(sets: { id: string; franchise: string; domain: Domain; guardian: { color?: string; image?: string }; open?: boolean }[]): Pack[] {
   return [
     { id: 'general', ...T.general, colors: T.general.colors as [string, string], pool: () => true },
     ...DOMAIN_PACKS.map((d) => ({
@@ -56,18 +58,21 @@ export function packsFor(sets: { id: string; franchise: string; domain: Domain; 
       cost: T.domain.cost,
       icon: d.icon,
       colors: d.colors,
-      pool: (c: Card) => c.domain === d.domain,
+      // The periodic table sits with the Japanese words but isn't an anime card: not in a domain's packs.
+      pool: (c: Card) => c.domain === d.domain && c.set !== 'elements',
       domain: d.domain,
     })),
     ...sets.map((s) => ({
       id: `set:${s.id}`,
-      name: `${s.franchise} pack`,
-      blurb: `Five ${s.franchise} cards only.`,
+      // The periodic table's pack speaks French, like everything about it (the owner's call).
+      name: s.open ? `Paquet ${s.franchise}` : `${s.franchise} pack`,
+      blurb: s.open ? `Cinq cartes du ${s.franchise.toLowerCase()} uniquement.` : `Five ${s.franchise} cards only.`,
       cost: T.franchise.cost,
       icon: T.franchise.icon,
       colors: [s.guardian.color ?? T.franchise.color, T.franchise.secondColor] as [string, string],
       pool: (c: Card) => c.set === s.id,
       boss: s.id,
+      open: s.open,
     })),
   ];
 }

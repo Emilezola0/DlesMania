@@ -6,7 +6,7 @@ import type { AttackDoc, DefenceDoc } from '../cloud/defences';
 import { DleCoin } from '../components/DleCoin';
 import { ANOMALIES } from '../gacha/anomalies';
 import { CardAvatar } from '../gacha/Perks';
-import { CARD_BY_ID, COLLECTIBLE, RARITIES, RARITY_INFO, type Card } from '../gacha/cards';
+import { CARD_BY_ID, COLLECTIBLE, NOT_FACES, RARITIES, RARITY_INFO, type Card } from '../gacha/cards';
 import { todayKey } from '../lib/date';
 import { celebrate } from '../lib/fx';
 import { shownName } from '../lib/french';
@@ -33,7 +33,7 @@ const El = ({ e, className = '' }: { e: Element; className?: string }) => (
 );
 const cardOf = (t: TeamCard) => CARD_BY_ID.get(t.id);
 /** The cards that can fight: all but the Japanese words (the JLPT set is for learning, not battles). */
-const FIGHTERS = COLLECTIBLE.filter((c) => c.set !== 'jlpt');
+const FIGHTERS = COLLECTIBLE.filter((c) => !NOT_FACES.has(c.set));
 /** The same battle on every screen: the attacker, the defender and the day. */
 const seedOf = (attacker: string, defender: string, day: string) => `${attacker}_${defender}_${day}`;
 

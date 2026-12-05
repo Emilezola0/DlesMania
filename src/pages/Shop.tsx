@@ -323,7 +323,7 @@ export default function Shop() {
   /** `free`: a free pack (won at the claw) pays for it. */
   const buy = (p: Pack, free = false) => {
     const best = boostOf(p);
-    if (p.boss && !best) return;
+    if (p.boss && !p.open && !best) return;
     if (free && (useProgress.getState().freePacks ?? 0) <= 0) return sfx.wrong();
     const pull = pullPacks(p, 1, best ? BOOST[best] : 1, pity, golden, omniPity);
     const cards = pull.packs[0];
@@ -337,7 +337,7 @@ export default function Shop() {
   /** Several packs at once (as many as the player picks, up to MAX_OPEN): all their cards in one opening, the rarest last. */
   const buyMany = (p: Pack, MANY: number) => {
     const best = boostOf(p);
-    if (p.boss && !best) return;
+    if (p.boss && !p.open && !best) return;
     // One pack after another, each with the luck the ones before it left.
     const pull = pullPacks(p, MANY, best ? BOOST[best] : 1, pity, golden, omniPity);
     const cards = pull.packs
@@ -361,7 +361,7 @@ export default function Shop() {
   // every render, so each click rebuilt every tile — the page shrank for an instant and scrolled back up).
   const packTile = (p: Pack) => {
     const best = boostOf(p);
-    const locked = !!p.boss && !best;
+    const locked = !!p.boss && !p.open && !best;
     const afford = coins >= p.cost;
     const set = p.boss ? SETS.find((s) => s.id === p.boss) : undefined;
     // How many the coins allow (Max: up to MAX_OPEN; typed: up to TYPED_OPEN), and how many are picked (kept in the page).

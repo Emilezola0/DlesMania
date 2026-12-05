@@ -6,7 +6,7 @@ import type { DoodleDoc, GuessDoc, Stroke } from '../cloud/doodles';
 import type { ScoreDoc } from '../cloud/friends';
 import { DleCoin } from '../components/DleCoin';
 import T from '../data/tuning/economy.json';
-import { COLLECTIBLE, SETS, type Card } from '../gacha/cards';
+import { COLLECTIBLE, NOT_FACES, SETS, type Card } from '../gacha/cards';
 import { addDays, todayKey } from '../lib/date';
 import { celebrate } from '../lib/fx';
 import { sfx } from '../lib/sfx';
@@ -28,7 +28,7 @@ for (const c of COLLECTIBLE) if (!c.place && !c.technique) BY_SET.set(c.set, [..
 export const namesOf = (set: string) => [...new Set((BY_SET.get(set) ?? []).map((c) => c.name))].sort((a, b) => a.localeCompare(b));
 export const cardNamed = (set: string, name: string) => (BY_SET.get(set) ?? []).find((c) => c.name === name);
 /** The franchises to draw from: ones with characters (not the Japanese words). */
-export const FRANCHISES = SETS.filter((s) => s.id !== 'jlpt' && namesOf(s.id).length >= 8).sort((a, b) => a.franchise.localeCompare(b.franchise));
+export const FRANCHISES = SETS.filter((s) => !NOT_FACES.has(s.id) && namesOf(s.id).length >= 8).sort((a, b) => a.franchise.localeCompare(b.franchise));
 export const franchiseOf = (set: string) => SETS.find((s) => s.id === set)?.franchise ?? set;
 
 type Raw = { c: number; w: number; pts: [number, number][] };

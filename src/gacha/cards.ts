@@ -23,6 +23,8 @@ import RARITY_TUNING from '../data/tuning/rarities.json';
 import RARITIES_FR from '../data/rarities-fr.json';
 import { withFrench } from '../lib/langNow';
 import { kanjiPicture } from '../lib/kanji';
+import { elementPicture, elementScene, type ElementScene } from '../lib/elementArt';
+import { CATEGORY_COLOUR, CATEGORY_NAME, ELEMENTS } from '../arcade/elements';
 import type { Domain } from '../types';
 import { VAULTED } from './upgrades';
 
@@ -1537,6 +1539,47 @@ const LATER: (Omit<Card, 'no' | 'franchise' | 'domain'>)[] = [
  */
 const LATE_FACES = new Set([...INAZUMA_GO.map((c) => `inazuma:${c.name}`), 'inazuma:Victor Blade']);
 
+/**
+ * The periodic table (the owner's request, 5 December 2026): a set of its own, apart from the Japanese one, with no boss
+ * to beat for its pack. A card for each of the 118 elements, drawn as its box in the table (src/lib/elementArt.ts), all
+ * in French like the table's games. Rarity follows what people love (Chemistry World's "Battle of Elements", the most
+ * searched elements, chemists' favourites): carbon, oxygen, gold and silver at the top, the famous ones next, the
+ * little-known ones common. Above them, three special editions: carbon as diamond (omni), gold and uranium (mythics).
+ */
+export const ELEMENT_SET = { id: 'elements', franchise: 'Tableau périodique', domain: 'anime' as Domain };
+const ELEMENT_RARITY: Record<string, Rarity> = Object.fromEntries([
+  ...['H', 'O', 'C', 'Au', 'He', 'U', 'Fe', 'Ag'].map((x) => [x, 'legendary']),
+  ...['Kr', 'Ne', 'N', 'Hg', 'Pt', 'Pu', 'Na', 'Ti', 'Cu', 'Li', 'Si', 'Ga', 'Bi', 'Ra', 'Cs'].map((x) => [x, 'epic']),
+  ...['Ca', 'Cl', 'S', 'P', 'Mg', 'K', 'Al', 'Zn', 'Pb', 'Sn', 'Ni', 'Co', 'I', 'F', 'Ar', 'Xe', 'Rn', 'W', 'Cr', 'Po', 'Fr', 'Os', 'Nh', 'Og', 'As', 'Nd', 'B', 'Br', 'Mn', 'Ir'].map((x) => [x, 'rare']),
+]);
+const ELEMENT_TOP: { symbol: string; rarity: Rarity; scene: ElementScene; title: string; line: string; voice: string }[] = [
+  { symbol: 'C', rarity: 'omni', scene: 'diamond', title: 'Diamant', line: 'Le même atome que la mine d’un crayon, serré si fort sous la terre qu’il devient la pierre la plus dure du monde : le carbone, à l’origine de toute vie, dans sa forme la plus éclatante.', voice: 'Un diamant est éternel.' },
+  { symbol: 'Au', rarity: 'mythic', scene: 'gold', title: 'Lingot d’or', line: 'Il ne rouille jamais, ne ternit jamais : depuis les pharaons, tous les trésors du monde se comptent en or.', voice: 'De l’or, rien que de l’or !' },
+  { symbol: 'U', rarity: 'mythic', scene: 'reactor', title: 'Cœur du réacteur', line: 'Un seul gramme d’uranium cache autant d’énergie que des tonnes de charbon : la lueur verte au fond du réacteur.', voice: 'Réaction en chaîne amorcée.' },
+];
+const capFr = (s: string) => s[0].toUpperCase() + s.slice(1);
+const ELEMENT_CARDS: Card[] = (() => {
+  const base = { set: ELEMENT_SET.id, franchise: ELEMENT_SET.franchise, domain: ELEMENT_SET.domain };
+  const cards: Card[] = ELEMENTS.map((e, i) => {
+    const name = capFr(e.meaning.fr);
+    return {
+      ...base,
+      id: `elements:${e.symbol.toLowerCase()}`,
+      name,
+      image: elementPicture(e.number, e.symbol, name, CATEGORY_COLOUR[e.category]),
+      rarity: FROZEN[`elements:${e.symbol.toLowerCase()}`] ?? ELEMENT_RARITY[e.symbol] ?? 'common',
+      description: `${name} (${e.symbol}), élément n° ${e.number} du tableau périodique · ${CATEGORY_NAME[e.category].fr}.`,
+      no: i + 1,
+    };
+  });
+  for (const t of ELEMENT_TOP) {
+    const e = ELEMENTS.find((x) => x.symbol === t.symbol)!;
+    const name = capFr(e.meaning.fr);
+    cards.push({ ...base, id: `elements:${t.rarity}-${e.symbol.toLowerCase()}`, name, image: elementScene(t.scene, e.number, e.symbol, name), rarity: t.rarity, title: t.title, description: t.line, voice: t.voice, no: cards.length + 1 });
+  }
+  return cards;
+})();
+
 export const CARDS: Card[] = (() => {
   // Each name once across all sets: the first set to build it keeps it. The order below is the
   // order cards were added over time — a later addition can never take a name an earlier card has,
@@ -1625,7 +1668,7 @@ export const CARDS: Card[] = (() => {
     const b = CARD_BOSSES.find((y) => y.id === x.set);
     if (b) sets.get(b.id)!.push({ ...x, set: b.id, franchise: b.franchise, domain: b.domain });
   }
-  return CARD_BOSSES.flatMap((b) => sets.get(b.id)!.map((c, i) => withClip({ ...animeOnly(c), ...STRONG[c.id], rarity: FROZEN[c.id] ?? c.rarity, no: i + 1 })));
+  return [...CARD_BOSSES.flatMap((b) => sets.get(b.id)!.map((c, i) => withClip({ ...animeOnly(c), ...STRONG[c.id], rarity: FROZEN[c.id] ?? c.rarity, no: i + 1 }))), ...ELEMENT_CARDS];
 })();
 
 /**
@@ -1663,5 +1706,11 @@ export const CARD_BY_ID = new Map([...CARDS, ...GENESIS_CARDS].map((c) => [c.id,
 export const COLLECTIBLE: Card[] = CARDS.filter((c) => !VAULTED.has(c.id));
 
 /** The sets, in Boss Battle order: id, franchise, kind of work, size. */
-export const SETS = CARD_BOSSES.map((b) => ({ id: b.id, franchise: b.franchise, domain: b.domain, size: COLLECTIBLE.filter((c) => c.set === b.id).length, guardian: b.boss }));
+export const SETS: { id: string; franchise: string; domain: Domain; size: number; guardian: { name: string; title?: string; color?: string; image?: string }; open?: boolean }[] = [
+  ...CARD_BOSSES.map((b) => ({ id: b.id, franchise: b.franchise, domain: b.domain, size: COLLECTIBLE.filter((c) => c.set === b.id).length, guardian: b.boss })),
+  // The periodic table has no boss: its pack is open from the start (`open`), its face carbon's box.
+  { ...ELEMENT_SET, size: COLLECTIBLE.filter((c) => c.set === ELEMENT_SET.id).length, guardian: { name: 'Carbone', title: 'Tableau périodique', color: '#2f7d4f', image: ELEMENT_CARDS.find((c) => c.id === 'elements:c')!.image }, open: true },
+];
+/** The sets that aren't faces (words, elements): kept out of the games that name characters. */
+export const NOT_FACES = new Set(['jlpt', ELEMENT_SET.id]);
 export const setSize = (id: string) => SETS.find((s) => s.id === id)?.size ?? 0;
