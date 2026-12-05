@@ -36,6 +36,8 @@ export interface KeyFamily {
   head: string;
   headVariant?: string;
   label: string;
+  /** The kanji board: the radical's strokes, to pick radicals by group. */
+  group?: number;
   colour: string;
   items: KeyItem[];
 }
@@ -69,23 +71,20 @@ export const GRADE_NAME: Record<number, string> = {
   9: 'Hors jōyō (livre)',
 };
 
-/** The kanji boards: the radicals of 1–2 strokes, 3, 4, 5, 6, 7, and 8 or more (7 boards of 170–590 kanji). */
-const KANJI_SPANS: [string, number, number][] = [
-  ['1–2 traits', 1, 2],
-  ['3 traits', 3, 3],
-  ['4 traits', 4, 4],
-  ['5 traits', 5, 5],
-  ['6 traits', 6, 6],
-  ['7 traits', 7, 7],
-  ['8 traits et plus', 8, 17],
-];
-
-function kanjiBoard(label: string, lo: number, hi: number): KeyBoard {
-  const families = RADICALS.filter((r) => r.strokes >= lo && r.strokes <= hi)
-    .map((r) => ({ id: r.number, head: r.char, headVariant: r.variant || undefined, label: `${r.number} · ${r.meaning}`, colour: r.colour, items: KANJI.filter((k) => k.family === r.number) }))
-    .filter((f) => f.items.length);
-  return { id: `kanji-${lo}`, title: `Kanjis des clés à ${label}`, short: `字 Clés à ${label}`, kind: 'kanji', families, items: families.flatMap((f) => f.items) };
-}
+/**
+ * The kanji board: every kanji of the table under its radical, in one board (the owner's call, 5 December 2026); the
+ * player picks the radicals to play (grouped by their strokes in the options).
+ */
+const KANJI_FAMILIES: KeyFamily[] = RADICALS.map((r) => ({
+  id: r.number,
+  head: r.char,
+  headVariant: r.variant || undefined,
+  label: `${r.number} · ${r.meaning}`,
+  colour: r.colour,
+  group: r.strokes,
+  items: KANJI.filter((k) => k.family === r.number),
+})).filter((f) => f.items.length);
+const KANJI_BOARD: KeyBoard = { id: 'kanji', title: 'Les kanjis par clé', short: '字 Les kanjis par clé', kind: 'kanji', families: KANJI_FAMILIES, items: KANJI_FAMILIES.flatMap((f) => f.items) };
 
 const RADICAL_ITEMS: KeyItem[] = RADICALS.map((r) => ({
   id: `radical:${r.number}`,
@@ -112,8 +111,9 @@ const RADICAL_BOARD: KeyBoard = {
   items: RADICAL_ITEMS,
 };
 
-export const KEY_BOARDS: KeyBoard[] = [RADICAL_BOARD, ...KANJI_SPANS.map(([l, lo, hi]) => kanjiBoard(l, lo, hi))];
-export const keyBoard = (id: string | undefined) => KEY_BOARDS.find((b) => b.id === id);
+export const KEY_BOARDS: KeyBoard[] = [RADICAL_BOARD, KANJI_BOARD];
+/** A board by id; the old boards by strokes (kanji-1 … kanji-8, 1.66.0) are the one kanji board now. */
+export const keyBoard = (id: string | undefined) => KEY_BOARDS.find((b) => b.id === (id?.startsWith('kanji-') ? 'kanji' : id));
 
 /** Typed text as compared: lower case, accents off (but not the kana's ゛), katakana as hiragana, letters, kana and kanji only. */
 export const keyText = (s: string) => toHiragana(s.normalize('NFKD').replace(/[̀-ͯ]/g, '').normalize('NFKC').toLowerCase()).replace(/[^a-z0-9぀-ゟー㐀-鿿⺀-⿕]/g, '');
@@ -193,6 +193,31 @@ export function loadKeys(b: KeyBoard): LastProgress {
   try {
     const v = JSON.parse(localStorage.getItem(storeKey(b)) ?? 'null') as LastProgress | null;
     if (v && Array.isArray(v.left)) return { left: v.left.filter((id) => ids.has(id)), right: v.right ?? 0, wrong: v.wrong ?? 0 };
+    // The kanji were on seven boards by strokes before (1.66.0): what was found there stays found.
+    if (b.id === 'kanji') {
+      const spans: [number, number, number][] = [
+        [1, 1, 2],
+        [3, 3, 3],
+        [4, 4, 4],
+        [5, 5, 5],
+        [6, 6, 6],
+        [7, 7, 7],
+        [8, 8, 17],
+      ];
+      const found = new Set<string>();
+      let right = 0;
+      let wrong = 0;
+      for (const [n, lo, hi] of spans) {
+        const x = JSON.parse(localStorage.getItem(`omnidle-jlpt-last:keys-kanji-${n}`) ?? 'null') as LastProgress | null;
+        if (!x || !Array.isArray(x.left)) continue;
+        const left = new Set(x.left);
+        // Found on that board: its kanji no longer left there.
+        for (const i of b.items) if (i.radical!.strokes >= lo && i.radical!.strokes <= hi && !left.has(i.id)) found.add(i.id);
+        right += x.right ?? 0;
+        wrong += x.wrong ?? 0;
+      }
+      if (right || wrong) return { left: freshKeys(b).left.filter((id) => !found.has(id)), right, wrong };
+    }
   } catch {
     // A fresh start.
   }

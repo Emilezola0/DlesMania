@@ -70,24 +70,48 @@ export function BoardOptions({ board, view, onChange, locked }: { board: KeyBoar
                 Tout enlever
               </button>
             </div>
-            <ul className="flex flex-wrap gap-1.5">
-              {board.families.map((f) => (
-                <li key={f.id}>
-                  <button
-                    type="button"
-                    aria-pressed={!off.has(f.id)}
-                    onClick={() => toggle(f)}
-                    title={f.label}
-                    className={`inline-flex items-center gap-1.5 rounded-full border-2 px-2.5 py-0.5 ${off.has(f.id) ? 'border-rule-strong opacity-50 line-through' : 'border-ink'}`}
-                  >
-                    <span lang="ja" className="inline-grid size-6 place-items-center rounded font-serif font-bold text-[#141414]" style={{ background: board.kind === 'kanji' ? f.colour : '#e8e8e8' }}>
-                      {f.head}
-                    </span>
-                    <span className="text-xs text-ink-faint">{f.items.length}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {/* The kanji board's radicals by their strokes, each group kept or taken off at once; the radicals' board as it is. */}
+            {[...new Set(board.families.map((f) => f.group ?? 0))].map((g) => {
+              const fams = board.families.filter((f) => (f.group ?? 0) === g);
+              const allOn = fams.every((f) => !off.has(f.id));
+              const ids = new Set(fams.map((f) => f.id));
+              return (
+                <div key={g} className="flex flex-wrap items-center gap-1.5">
+                  {g > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onChange({ ...view, off: allOn ? [...view.off.filter((n) => !ids.has(n)), ...ids] : view.off.filter((n) => !ids.has(n)) })}
+                      title={allOn ? 'Enlever toutes ces clés' : 'Garder toutes ces clés'}
+                      className={`w-20 shrink-0 rounded-full border-2 px-2 py-0.5 text-left text-xs font-bold ${allOn ? 'border-ink bg-ink text-paper' : 'border-rule-strong'}`}
+                    >
+                      {g} trait{g > 1 ? 's' : ''}
+                    </button>
+                  )}
+                  <ul className="flex flex-wrap gap-1.5">
+                    {fams.map((f) => (
+                      <li key={f.id}>
+                        <button
+                          type="button"
+                          aria-pressed={!off.has(f.id)}
+                          onClick={() => toggle(f)}
+                          title={f.label}
+                          className={`inline-flex items-center gap-1.5 rounded-full border-2 px-2.5 py-0.5 ${off.has(f.id) ? 'border-rule-strong opacity-50 line-through' : 'border-ink'}`}
+                        >
+                          <span
+                            lang="ja"
+                            className="inline-grid size-6 place-items-center rounded font-serif font-bold text-[#141414]"
+                            style={{ background: board.kind === 'kanji' ? f.colour : '#e8e8e8' }}
+                          >
+                            {f.head}
+                          </span>
+                          <span className="text-xs text-ink-faint">{f.items.length}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </>
         )}
       </div>
