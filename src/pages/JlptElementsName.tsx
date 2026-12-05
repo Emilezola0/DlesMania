@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ELEMENTS, elementAliases, type ChemElement } from '../arcade/elements';
 import { ElementCard, PeriodicTable, cap } from '../components/PeriodicTable';
 import { Coins } from '../components/DleCoin';
-import { clearedToday, clearReward, listSeconds } from '../gacha/economy';
+import { clearedToday, clearReward } from '../gacha/economy';
 import { matchAnswer } from '../lib/boss';
 import { todayKey } from '../lib/date';
 import { useTypeToFocus } from '../lib/focus';
@@ -13,7 +13,8 @@ import { useProgress } from '../store/progress';
 
 /** Its best and reward key, as Name Them All's lists ("ntl:…"). */
 const KEY = 'ntl:jlpt-elements';
-const SECONDS = listSeconds(ELEMENTS.length);
+/** 30 minutes for the 118 (the owner's call). */
+const SECONDS = 30 * 60;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
 /** The list as Name Them All matches it: each element by its Japanese name (kanji, kana or romaji) or its French name (the owner's call). */
 const PROMPT = { prompt: 'Tableau périodique', count: ELEMENTS.length, answers: ELEMENTS.map((e) => ({ name: e.text, aliases: [...elementAliases(e), e.meaning.fr] })) };
