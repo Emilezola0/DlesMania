@@ -5,6 +5,7 @@ import { FlameIcon } from '../components/Layout';
 import { JLPT_LEVELS, JLPT_SOURCE, JLPT_THEMES, KANA_DECKS, jlptDeck, jlptEntry, kanjiOfWord, nextQuestion, ofTheDay, RECALL, recallAnswers, recallCoins, recallComplete, recallMatch, reviewDeck, type RecallKind, shortMeaning, streakSeconds, typedRight, type JlptDeck, type JlptEntry, type JlptQuestion } from '../arcade/jlpt';
 import { addDays, formatLong, todayKey } from '../lib/date';
 import { NAME_LISTS } from '../arcade/lists';
+import { ELEMENTS, loadElements } from '../arcade/elements';
 import { KANA_KINDS, LAST_KINDS, LAST_KIND_LABEL, lastItems, loadLast } from '../arcade/toTheLast';
 import { Customise, useCustomPicks } from '../components/Customise';
 import { celebrateBig, shake } from '../lib/fx';
@@ -1148,6 +1149,20 @@ function ToTheLastRow() {
                   </td>
                 );
               })}
+            </tr>
+            {/* The periodic table: every element's Japanese name, on the table as it's drawn (src/arcade/elements.ts). */}
+            <tr>
+              <th className="pr-3 text-left font-display" lang="ja">
+                元素
+              </th>
+              <td className="p-1" colSpan={2}>
+                <Link to="/jlpt-elements" className="btn-paper inline-flex w-full items-center justify-between gap-2 rounded-full px-3 py-1.5 font-display font-bold">
+                  ⚗ Periodic table
+                  <span className="text-xs font-normal text-ink-faint">
+                    {ELEMENTS.length - loadElements().left.length}/{ELEMENTS.length}
+                  </span>
+                </Link>
+              </td>
             </tr>
           </tbody>
         </table>
