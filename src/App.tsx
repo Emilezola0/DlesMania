@@ -38,6 +38,9 @@ const JlptElementsName = lazy(() => import('./pages/JlptElementsName'));
 const JlptPhrases = lazy(() => import('./pages/JlptPhrases'));
 const JlptKeys = lazy(() => import('./pages/JlptKeys'));
 const JlptKeysName = lazy(() => import('./pages/JlptKeysName'));
+const Espanol = lazy(() => import('./pages/Espanol'));
+const EspanolName = lazy(() => import('./pages/EspanolName'));
+const EspanolLast = lazy(() => import('./pages/EspanolLast'));
 const QuickSort = lazy(() => import('./pages/QuickSort'));
 const SixDegrees = lazy(() => import('./pages/SixDegrees'));
 const Expedition = lazy(() => import('./pages/Expedition'));
@@ -90,6 +93,11 @@ export default function App() {
         <Route path="jlpt/list/:level" element={<Jlpt />} />
         <Route path="jlpt/books/:id" element={<JlptBook />} />
         <Route path="jlpt/grammar" element={<JlptAllGrammar />} />
+        <Route path="espagnol" element={<Espanol />} />
+        <Route path="espagnol/liste/:level" element={<Espanol />} />
+        <Route path="espagnol/nomme/:list" element={<EspanolName />} />
+        <Route path="espagnol/dernier/:list" element={<EspanolLast />} />
+        <Route path="espagnol/:deck" element={<Espanol />} />
         <Route path="name-them-all" element={<NameThemAll />} />
         <Route path="name-them-all/:list" element={<NameThemAll />} />
         <Route path="guess-the-year" element={<GuessYear />} />

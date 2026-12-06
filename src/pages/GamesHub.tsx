@@ -190,6 +190,16 @@ export default function GamesHub() {
       stat: best('jlpt:') ? t(`Best streak: ${best('jlpt:')}`, `Meilleure série : ${best('jlpt:')}`) : undefined,
     },
     {
+      to: '/espagnol',
+      icon: '🇪🇸',
+      title: t('Spanish', 'Espagnol'),
+      blurb: t(
+        'Spanish from A1 to C2, the Instituto Cervantes’ words by level or by theme, with their French: a word and its translation from four, heard aloud, with a review list (in French).',
+        'L’espagnol du A1 au C2, les mots de l’Instituto Cervantes par niveau ou par thème : un mot et sa traduction parmi quatre, à écouter, avec une liste de révision.',
+      ),
+      stat: best('es:') ? t(`Best streak: ${best('es:')}`, `Meilleure série : ${best('es:')}`) : undefined,
+    },
+    {
       to: '/curve-clash',
       icon: '📈',
       title: 'Curve Clash',

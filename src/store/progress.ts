@@ -435,12 +435,12 @@ interface ProgressState {
    */
   kanjiRecall?: Record<string, { found: string[]; miss: number; over?: boolean }>;
   /** The review lists' daily reward (REVIEW_DAY_COINS for each word or grammar point): the ones paid today, by list. */
-  reviewPaid?: { day: string; vocab: string[]; grammar: string[]; whole?: ('vocab' | 'grammar')[] };
+  reviewPaid?: { day: string; vocab: string[]; grammar: string[]; es?: string[]; esGrammar?: string[]; whole?: ReviewList[] };
   /**
    * A right answer in a review list: this word's (or point's) reward for today if it isn't paid yet, and once every
    * word on the list is, the whole list's bonus (REVIEW_DAY_COINS × the words revised, once a day). What was paid.
    */
-  payReviewDay: (list: 'vocab' | 'grammar', id: string) => number;
+  payReviewDay: (list: ReviewList, id: string) => number;
   /** A right answer found: kept, and `coins` paid (nothing if it was found already). */
   recallFound: (key: string, id: string, coins: number) => void;
   /** A wrong answer, or the kanji revealed (`over`). */
@@ -496,6 +496,19 @@ interface ProgressState {
   addJlptGrammarReview: (keys: string[]) => void;
   removeJlptGrammarReview: (key: string) => void;
   reviewJlptGrammar: (key: string, right: boolean) => void;
+  /**
+   * The Spanish words kept for review (src/arcade/espanol.ts; missed ones go in by themselves), by id ("A2:es:41") ->
+   * right answers in a row in its Review; JLPT_LEARNED in a row and it leaves the list, as the Japanese one.
+   */
+  esReview: Record<string, number>;
+  addEsReview: (ids: string[]) => void;
+  removeEsReview: (id: string) => void;
+  reviewEs: (id: string, right: boolean) => void;
+  /** The Spanish grammar points kept for review, by point id -> right answers in a row. */
+  esGrammarReview: Record<string, number>;
+  addEsGrammarReview: (ids: string[]) => void;
+  removeEsGrammarReview: (id: string) => void;
+  reviewEsGrammar: (id: string, right: boolean) => void;
   /** Records a fight and pays it; returns what it paid, line by line (the end screen lists them). */
   /** `flawless`: won without losing a heart (kept for Genesis's trial). */
   recordBoss: (key: string, result: { won: boolean; score: number; time: number; flawless?: boolean }) => BossPay;
@@ -632,6 +645,8 @@ export function seenOrder(seen: string[] | undefined): Map<string, number> {
 
 /** The Review list's and the Grammar Review list's reward: each word or grammar point on them, once a day, at its first right answer (the owner's call). */
 export const REVIEW_DAY_COINS = 100;
+/** The review lists paid each day: the Japanese words and grammar, the Spanish words and grammar. */
+export type ReviewList = 'vocab' | 'grammar' | 'es' | 'esGrammar';
 
 /** "Do you remember?"'s record, its days played more than 10 days ago left out (keys start "YYYY-MM-DD:"). */
 function recallKept(r: ProgressState['kanjiRecall']): NonNullable<ProgressState['kanjiRecall']> {
@@ -1386,11 +1401,11 @@ export const useProgress = create<ProgressState>()(
         const s = get();
         const day = todayKey();
         // A new day: nothing paid yet. (An older save kept a day per list: started over as well.)
-        const paid = s.reviewPaid?.day === day && Array.isArray(s.reviewPaid[list]) ? s.reviewPaid : { day, vocab: [], grammar: [] };
-        if (paid[list].includes(id)) return 0;
-        const done = [...paid[list], id];
+        const paid = s.reviewPaid?.day === day && Array.isArray(s.reviewPaid.vocab) ? s.reviewPaid : { day, vocab: [], grammar: [] };
+        if ((paid[list] ?? []).includes(id)) return 0;
+        const done = [...(paid[list] ?? []), id];
         // The whole list revised today (every word still on it, the learned ones gone): the bonus, once a day.
-        const onList = Object.keys(list === 'vocab' ? s.jlptReview : s.jlptGrammarReview);
+        const onList = Object.keys({ vocab: s.jlptReview, grammar: s.jlptGrammarReview, es: s.esReview, esGrammar: s.esGrammarReview }[list] ?? {});
         const whole = !(paid.whole ?? []).includes(list) && onList.every((k) => done.includes(k));
         const pay = REVIEW_DAY_COINS + (whole ? REVIEW_DAY_COINS * done.length : 0);
         const coins = (s.coins ?? 0) + pay;
@@ -1493,6 +1508,36 @@ export const useProgress = create<ProgressState>()(
           if (n < JLPT_LEARNED) return { jlptGrammarReview: { ...s.jlptGrammarReview, [key]: n } };
           const { [key]: _, ...rest } = s.jlptGrammarReview;
           return { jlptGrammarReview: rest };
+        }),
+      esReview: {},
+      addEsReview: (ids) => set((s) => ({ esReview: { ...s.esReview, ...Object.fromEntries(ids.filter((id) => !(id in s.esReview)).map((id) => [id, 0])) } })),
+      removeEsReview: (id) =>
+        set((s) => {
+          const { [id]: _, ...rest } = s.esReview;
+          return { esReview: rest };
+        }),
+      reviewEs: (id, right) =>
+        set((s) => {
+          if (!(id in s.esReview)) return {};
+          const n = right ? s.esReview[id] + 1 : 0;
+          if (n < JLPT_LEARNED) return { esReview: { ...s.esReview, [id]: n } };
+          const { [id]: _, ...rest } = s.esReview;
+          return { esReview: rest };
+        }),
+      esGrammarReview: {},
+      addEsGrammarReview: (ids) => set((s) => ({ esGrammarReview: { ...s.esGrammarReview, ...Object.fromEntries(ids.filter((id) => !(id in s.esGrammarReview)).map((id) => [id, 0])) } })),
+      removeEsGrammarReview: (id) =>
+        set((s) => {
+          const { [id]: _, ...rest } = s.esGrammarReview;
+          return { esGrammarReview: rest };
+        }),
+      reviewEsGrammar: (id, right) =>
+        set((s) => {
+          if (!(id in s.esGrammarReview)) return {};
+          const n = right ? s.esGrammarReview[id] + 1 : 0;
+          if (n < JLPT_LEARNED) return { esGrammarReview: { ...s.esGrammarReview, [id]: n } };
+          const { [id]: _, ...rest } = s.esGrammarReview;
+          return { esGrammarReview: rest };
         }),
       seen: {},
       markSeen: (scope, ids) =>

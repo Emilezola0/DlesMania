@@ -1,0 +1,494 @@
+# The PCIC's Spanish words in French, written by AI (scripts/build-es-vocab.mjs). A line: word(>shown form)|gender|French.
+# Gender: m, f, mf (both), mpl, fpl (plural nouns), nothing (not a noun); "-" leaves the word out.
+# ── A1 ──
+pelo|m|cheveux
+ojo|m|œil
+nariz|f|nez
+alto||grand (de taille), haut
+bajo||petit (de taille), bas
+gordo||gros
+delgado||mince
+guapo||beau
+feo||laid
+rubio||blond
+moreno||brun
+blanco||blanc
+barba|f|barbe
+bigote|m|moustache
+gafas|fpl|lunettes
+claros>claro||clair ; bien sûr
+oscuros>oscuro||foncé, sombre
+azules>azul||bleu
+verdes>verde||vert
+negros>negro||noir
+marrones>marrón||marron
+grandes>grande||grand
+pequeños>pequeño||petit
+levantarse||se lever
+ducharse||se doucher
+escuchar||écouter
+simpático||sympathique
+antipático||antipathique
+inteligente||intelligent
+trabajador||travailleur
+alegre||joyeux, gai
+serio||sérieux
+tímido||timide
+sociable||sociable
+nombre|m|prénom, nom
+señor|m|monsieur
+señora|f|madame
+señores|mpl|messieurs ; monsieur et madame
+firmar||signer
+llamarse||s'appeler
+dirección|f|adresse ; direction
+correo electrónico|m|courrier électronique, e-mail
+calle|f|rue
+avenida|f|avenue
+paseo|m|promenade ; boulevard
+plaza|f|place
+piso|m|appartement ; étage
+número|m|numéro, nombre
+código postal|m|code postal
+casa|f|maison
+habitación|f|chambre, pièce
+país|m|pays
+ciudad|f|ville
+pueblo|m|village
+vivir||vivre, habiter
+número de teléfono|m|numéro de téléphone
+móvil|m|téléphone portable
+lugar de nacimiento|m|lieu de naissance
+fecha de nacimiento|f|date de naissance
+nacionalidad|f|nationalité
+extranjero||étranger
+español||espagnol
+alemán||allemand
+mexicano||mexicain
+japonés||japonais
+marroquí||marocain
+edad|f|âge
+niño|m|enfant, petit garçon
+chico|m|garçon
+joven||jeune
+viejo||vieux
+muchos|-
+hombre|m|homme
+mujer|f|femme
+niña|f|petite fille
+chica|f|fille
+estado civil|m|état civil
+soltero||célibataire
+casado||marié
+viudo||veuf
+separado||séparé
+divorciado||divorcé
+marido|m|mari
+pasaporte|m|passeport
+carné|m|carte (d'identité, de membre)
+llaves>llave|f|clé
+cartera|f|portefeuille
+bolso|m|sac à main
+maleta|f|valise
+reloj|m|montre, horloge
+ordenador|m|ordinateur
+tarjeta de crédito|f|carte de crédit
+familia|f|famille
+padres|mpl|parents
+padre|m|père
+madre|f|mère
+hijo|m|fils
+hermano|m|frère
+tío|m|oncle
+sobrino|m|neveu
+abuelo|m|grand-père
+nieto|m|petit-fils
+primo|m|cousin
+pareja|f|couple ; partenaire
+novio|m|petit ami ; fiancé
+amigo|m|ami
+jefe|m|chef, patron
+compañero|m|camarade, collègue
+fiesta|f|fête
+desayuno|m|petit-déjeuner
+comida|f|repas ; déjeuner ; nourriture
+merienda|f|goûter
+cena|f|dîner
+desayunar||prendre le petit-déjeuner
+comer||manger ; déjeuner
+merendar||goûter
+cenar||dîner
+agua|f|eau
+leche|f|lait
+té|m|thé
+café|m|café
+cerveza|f|bière
+vino|m|vin
+beber||boire
+carne|f|viande
+pescado|m|poisson (à manger)
+fruta|f|fruit
+verdura|f|légume
+huevos>huevo|m|œuf
+pan|m|pain
+bocadillo|m|sandwich (en baguette)
+sándwich|m|sandwich (de pain de mie)
+hamburguesa|f|hamburger
+primer>primer plato|m|entrée (premier plat)
+segundo>segundo plato|m|plat principal
+postre|m|dessert
+sopa|f|soupe
+ensalada|f|salade
+paella|f|paella
+tortilla|f|omelette
+bar|m|bar
+restaurante|m|restaurant
+camarero|m|serveur
+mesa|f|table
+menú|m|menu
+cuenta|f|addition ; compte
+instituto|m|lycée
+universidad|f|université
+clase|f|classe, cours
+biblioteca|f|bibliothèque
+profesor|m|professeur
+estudiante|mf|étudiant
+director|m|directeur
+horario|m|horaire, emploi du temps
+examen|m|examen
+aprender||apprendre
+estudiar||étudier
+ir a clase||aller en cours
+hacer||faire
+tener||avoir
+ejercicio|m|exercice
+actividad|f|activité
+lección|f|leçon
+unidad|f|unité
+página|f|page
+pregunta|f|question
+en parejas||par deux
+en grupos||en groupes
+hablar||parler
+leer||lire
+escribir||écrire
+entender||comprendre
+comprender||comprendre
+saber||savoir
+repetir||répéter
+practicar||pratiquer
+Internet|m|Internet
+libro|m|livre
+diccionario|m|dictionnaire
+papel|m|papier
+bolígrafo|m|stylo
+lápiz|m|crayon
+goma|f|gomme
+fotocopia|f|photocopie
+silla|f|chaise
+armario|m|armoire, placard
+estantería|f|étagère
+pizarra|f|tableau (noir)
+mapa|m|carte (géographique)
+abogado|m|avocat
+médico|m|médecin
+taxista|mf|chauffeur de taxi
+ama de casa|f|femme au foyer
+ingeniero|m|ingénieur
+trabajar||travailler
+dedicarse a||se consacrer à, travailler dans
+Lugares de trabajo empresa>empresa|f|entreprise
+empresa|f|entreprise
+oficina|f|bureau
+tienda|f|magasin, boutique
+teléfono|m|téléphone
+fax|m|fax
+trabajo|m|travail
+profesión|f|profession, métier
+comprar||acheter
+vender||vendre
+estar en paro||être au chômage
+tener trabajo||avoir du travail
+vacaciones|fpl|vacances
+tener vacaciones||avoir des vacances
+ser trabajador|-
+turista|mf|touriste
+oficina de>oficina de turismo|f|office de tourisme
+viajar||voyager
+ver||voir
+ir||aller
+cantar||chanter
+bailar||danser
+película|f|film
+concierto|m|concert
+ir a un concierto||aller à un concert
+correr||courir
+nadar||nager
+esquiar||skier
+deporte|m|sport
+gimnasia|f|gymnastique
+jugar||jouer
+juego|m|jeu
+televisión|f|télévision
+radio|f|radio
+sobre|m|enveloppe
+sello|m|timbre
+quiosco|m|kiosque
+ver la televisión||regarder la télévision
+escuchar la radio||écouter la radio
+arroba|f|arobase (@)
+guión|m|tiret
+guión bajo|m|tiret bas (_)
+punto|m|point
+página web|f|page web
+alquilar||louer
+apartamento|m|appartement
+estudio|m|studio ; étude
+ascensor|m|ascenseur
+escalera|f|escalier
+terraza|f|terrasse
+jardín|m|jardin
+ventana|f|fenêtre
+puerta|f|porte
+sala de estar|f|salle de séjour
+dormitorio|m|chambre (à coucher)
+cocina|f|cuisine
+baño|m|salle de bain ; toilettes
+salón|m|salon
+garaje|m|garage
+nuevo||neuf, nouveau
+bien||bien
+mal||mal
+calefacción|f|chauffage
+cama|f|lit
+sofá|m|canapé
+sillón|m|fauteuil
+ducha|f|douche
+lavabo|m|lavabo ; toilettes
+vídeo|m|vidéo
+DVD|m|DVD
+carta|f|lettre ; carte (du restaurant)
+postal|f|carte postale
+banco|m|banque ; banc
+dinero|m|argent
+euro|m|euro
+céntimo|m|centime
+tarjeta|f|carte
+cambiar dinero||changer de l'argent
+hospital|m|hôpital
+enfermera|f|infirmière
+policía|mf|police ; policier
+bombero|m|pompier
+mercado|m|marché
+salida|f|sortie ; départ
+información|f|information
+comprador|m|acheteur
+vendedor|m|vendeur
+pantalones|mpl|pantalon
+vaqueros|mpl|jean
+falda|f|jupe
+camisa|f|chemise
+jersey|m|pull
+zapatos>zapato|m|chaussure
+precio|m|prix
+billete|m|billet ; ticket
+pagar con tarjeta||payer par carte
+enfermo||malade
+malo||mauvais ; malade
+enfermero|m|infirmier
+farmacia|f|pharmacie
+jabón|m|savon
+lavarse||se laver
+bañarse||se baigner ; prendre un bain
+carné de identidad|m|carte d'identité
+plano|m|plan (de ville)
+publicidad|f|publicité
+comprar un billete||acheter un billet
+ir a la playa||aller à la plage
+ir a la montaña||aller à la montagne
+hotel|m|hôtel
+campin|m|camping
+carretera|f|route
+aeropuerto|m|aéroport
+puerto|m|port
+estación|f|gare ; saison
+parada|f|arrêt
+Transporte por tierra coche>coche|m|voiture
+metro|m|métro ; mètre
+tren|m|train
+autobús|m|bus
+taxi|m|taxi
+conductor|m|conducteur
+aparcamiento|m|parking
+Transporte aéreo avión>avión|m|avion
+carné de conducir|m|permis de conduire
+caro||cher
+barato||bon marché
+capital|f|capitale
+presidente|m|président
+rey|m|roi
+reina|f|reine
+cine|m|cinéma
+teatro|m|théâtre
+música|f|musique
+foto|f|photo
+museo|m|musée
+exposición|f|exposition
+interesante||intéressant
+bonito||joli
+cantante|mf|chanteur
+escuchar música||écouter de la musique
+edificio|m|bâtiment, immeuble
+monumento|m|monument
+catedral|f|cathédrale
+iglesia|f|église
+actor|m|acteur
+actriz|f|actrice
+religión|f|religion
+cristiano||chrétien
+judío||juif
+musulmán||musulman
+budista||bouddhiste
+sol|m|soleil
+lugar|m|lieu, endroit
+Norte>norte|m|nord
+Sur>sur|m|sud
+Este>este|m|est
+Oeste>oeste|m|ouest
+montaña|f|montagne
+mar|m|mer
+río|m|rivière, fleuve
+playa|f|plage
+centro|m|centre
+parque|m|parc
+centro comercial|m|centre commercial
+colegio|m|école
+escuela|f|école
+campo|m|campagne ; champ
+primavera|f|printemps
+verano|m|été
+otoño|m|automne
+invierno|m|hiver
+llover||pleuvoir
+nevar||neiger
+frío|m|froid
+calor|m|chaleur
+viento|m|vent
+buen|-
+animal|m|animal
+planta|f|plante
+flor|f|fleur
+árbol|m|arbre
+haber||y avoir (hay : il y a)
+estar||être (état, lieu)
+sin||sans
+con||avec
+ser||être
+ser posible||être possible
+quizá||peut-être
+gente|f|gens
+más||plus
+menos||moins
+más o menos||plus ou moins
+muy||très
+mucho||beaucoup
+bastante||assez
+poco||peu
+grande||grand
+pequeño||petit
+largo||long
+corto||court
+kilómetro|m|kilomètre
+rápido||rapide
+lento||lent
+despacio||lentement
+caliente||chaud
+aquí||ici
+allí acá>allí||là-bas
+allá||là-bas (plus loin)
+cerca||près
+lejos||loin
+a la derecha||à droite
+a la izquierda||à gauche
+al lado||à côté
+al final||au bout, à la fin
+al norte||au nord
+al sur||au sud
+al este||à l'est
+al oeste||à l'ouest
+en el centro||au centre
+en||dans, en, à
+entre||entre
+volver||revenir, rentrer
+venir||venir
+llegar||arriver
+salir||sortir, partir
+entrar||entrer
+a pie||à pied
+en coche||en voiture
+en metro||en métro
+en autobús||en bus
+en tren||en train
+en barco||en bateau
+en avión||en avion
+todo recto||tout droit
+antes||avant
+después||après
+ser de||être de (venir de)
+de||de
+momento|m|moment
+minuto|m|minute
+hora|f|heure
+día|m|jour
+semana|f|semaine
+mes|m|mois
+año|m|année, an
+el fin de semana>fin de semana|m|week-end
+fin de semana|m|week-end
+cuándo||quand
+temprano||tôt
+pronto||tôt ; bientôt
+tarde|f|tard ; après-midi
+por la|-
+a mediodía||à midi
+hoy||aujourd'hui
+ahora||maintenant
+ayer||hier
+mañana|f|demain ; matin
+ser tarde||être tard
+empezar||commencer
+terminar||finir
+noche|f|nuit, soir
+todos los días||tous les jours
+normalmente||normalement, d'habitude
+siempre||toujours
+nunca||jamais
+a veces||parfois
+cambiar||changer
+claro||clair ; bien sûr
+oscuro||foncé, sombre
+rojo||rouge
+amarillo||jaune
+azul||bleu
+verde||vert
+naranja|f|orange
+marrón||marron
+negro||noir
+gris||gris
+entrada|f|entrée ; billet (d'entrée)
+abrir||ouvrir
+cerrar||fermer
+abierto||ouvert
+cerrado||fermé
+bueno||bon
+regular||moyen, comme ci comme ça
+difícil||difficile
+costar||coûter
+pagar||payer
+bonito lindo>lindo||joli (Amérique latine)
+hermoso||beau
+sí||oui
+no||non ; ne… pas
+de acuerdo okay>de acuerdo||d'accord
+fácil||facile
+creer||croire

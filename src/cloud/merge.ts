@@ -71,6 +71,8 @@ export const SYNCED = [
   'jlptReview',
   'jlptCustom',
   'jlptGrammarReview',
+  'esReview',
+  'esGrammarReview',
   'frames',
   'frame',
   'frameCopies',
@@ -129,6 +131,8 @@ function mergeReviewPaid(a: ReviewPaid, b: ReviewPaid): ReviewPaid {
     day: x.day,
     vocab: [...new Set([...x.vocab, ...y.vocab])],
     grammar: [...new Set([...x.grammar, ...y.grammar])],
+    es: [...new Set([...(x.es ?? []), ...(y.es ?? [])])],
+    esGrammar: [...new Set([...(x.esGrammar ?? []), ...(y.esGrammar ?? [])])],
     whole: [...new Set([...(x.whole ?? []), ...(y.whole ?? [])])],
   };
 }
@@ -412,6 +416,9 @@ function mergeLatest(local: SaveData, cloud: SaveData, firstLink: boolean, lates
     jlptReview: firstLink ? { ...(cloud.jlptReview ?? {}), ...(local.jlptReview ?? {}) } : (latest.jlptReview ?? local.jlptReview ?? {}),
     // The player's own words: every one either side has (a word is never changed, only added or taken off).
     jlptGrammarReview: firstLink ? { ...(cloud.jlptGrammarReview ?? {}), ...(local.jlptGrammarReview ?? {}) } : (latest.jlptGrammarReview ?? local.jlptGrammarReview ?? {}),
+    // The Spanish review lists: as the Japanese ones.
+    esReview: firstLink ? { ...(cloud.esReview ?? {}), ...(local.esReview ?? {}) } : (latest.esReview ?? local.esReview ?? {}),
+    esGrammarReview: firstLink ? { ...(cloud.esGrammarReview ?? {}), ...(local.esGrammarReview ?? {}) } : (latest.esGrammarReview ?? local.esGrammarReview ?? {}),
     jlptCustom: firstLink ? { ...(cloud.jlptCustom ?? {}), ...(local.jlptCustom ?? {}) } : (latest.jlptCustom ?? local.jlptCustom ?? {}),
     // Icon frames won on either side stay won; the one worn, the meter and free capsules: the latest save's.
     // (On a first link, the account's: they're bought or won with coins.)

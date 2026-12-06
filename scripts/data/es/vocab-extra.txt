@@ -1,0 +1,65 @@
+# The words the PCIC names by kind only, at A1 (« [números cardinales] », « [números ordinales hasta 10.º] »,
+# « el + [día de la semana] », « en + [mes] »): numbers, days and months, in French by AI. word|level|section|gender|French
+cero|A1|g2||zéro
+uno|A1|g2||un
+dos|A1|g2||deux
+tres|A1|g2||trois
+cuatro|A1|g2||quatre
+cinco|A1|g2||cinq
+seis|A1|g2||six
+siete|A1|g2||sept
+ocho|A1|g2||huit
+nueve|A1|g2||neuf
+diez|A1|g2||dix
+once|A1|g2||onze
+doce|A1|g2||douze
+trece|A1|g2||treize
+catorce|A1|g2||quatorze
+quince|A1|g2||quinze
+dieciséis|A1|g2||seize
+diecisiete|A1|g2||dix-sept
+dieciocho|A1|g2||dix-huit
+diecinueve|A1|g2||dix-neuf
+veinte|A1|g2||vingt
+veintiuno|A1|g2||vingt et un
+treinta|A1|g2||trente
+cuarenta|A1|g2||quarante
+cincuenta|A1|g2||cinquante
+sesenta|A1|g2||soixante
+setenta|A1|g2||soixante-dix
+ochenta|A1|g2||quatre-vingts
+noventa|A1|g2||quatre-vingt-dix
+cien|A1|g2||cent
+doscientos|A1|g2||deux cents
+quinientos|A1|g2||cinq cents
+mil|A1|g2||mille
+millón|A1|g2|m|million
+primero|A1|g3||premier
+segundo|A1|g3||deuxième
+tercero|A1|g3||troisième
+cuarto|A1|g3||quatrième
+quinto|A1|g3||cinquième
+sexto|A1|g3||sixième
+séptimo|A1|g3||septième
+octavo|A1|g3||huitième
+noveno|A1|g3||neuvième
+décimo|A1|g3||dixième
+lunes|A1|g4|m|lundi
+martes|A1|g4|m|mardi
+miércoles|A1|g4|m|mercredi
+jueves|A1|g4|m|jeudi
+viernes|A1|g4|m|vendredi
+sábado|A1|g4|m|samedi
+domingo|A1|g4|m|dimanche
+enero|A1|g4|m|janvier
+febrero|A1|g4|m|février
+marzo|A1|g4|m|mars
+abril|A1|g4|m|avril
+mayo|A1|g4|m|mai
+junio|A1|g4|m|juin
+julio|A1|g4|m|juillet
+agosto|A1|g4|m|août
+septiembre|A1|g4|m|septembre
+octubre|A1|g4|m|octobre
+noviembre|A1|g4|m|novembre
+diciembre|A1|g4|m|décembre
