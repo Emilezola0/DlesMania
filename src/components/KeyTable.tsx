@@ -93,34 +93,34 @@ export function BoardOptions({
             </div>
             {/* The kanji board: its kanji by their sound, each sound kept or taken off (the owner's request), with its count. */}
             {board.kind === 'kanji' && (
-              <details className="rounded-md border border-rule p-2">
-                <summary className="cursor-pointer text-xs font-semibold">
-                  Par prononciation : {SOUNDS.length - soundsOff.size} / {SOUNDS.length} sons cochés
-                </summary>
-                <div className="mt-2 space-y-2">
-                  <div className="flex gap-2">
-                    <button type="button" onClick={() => onChange({ ...view, soundsOff: [] })} className="btn-paper rounded-full px-3 py-1 text-xs font-semibold">
-                      Tout cocher
-                    </button>
-                    <button type="button" onClick={() => onChange({ ...view, soundsOff: SOUNDS.map((x) => x.sound) })} className="btn-paper rounded-full px-3 py-1 text-xs font-semibold">
-                      Tout décocher
-                    </button>
-                  </div>
-                  <div className="grid max-h-72 gap-x-3 gap-y-0.5 overflow-y-auto" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(7.5rem, 1fr))' }}>
-                    {SOUNDS.map((x) => (
-                      <label key={x.sound} className="flex items-center gap-1.5 whitespace-nowrap">
-                        <input
-                          type="checkbox"
-                          checked={!soundsOff.has(x.sound)}
-                          onChange={(e) => onChange({ ...view, soundsOff: e.target.checked ? [...soundsOff].filter((y) => y !== x.sound) : [...soundsOff, x.sound] })}
-                        />
-                        <span lang="ja">{x.label}</span>
-                        <span className="text-xs text-ink-faint">{x.count}</span>
-                      </label>
-                    ))}
-                  </div>
+              <div className="space-y-1">
+                <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink-faint">
+                  Par prononciation (le petit chiffre : combien de kanjis) · {SOUNDS.length - soundsOff.size} / {SOUNDS.length} sons
+                  <button type="button" onClick={() => onChange({ ...view, soundsOff: [] })} className="btn-paper rounded-full px-2 py-0.5 font-semibold">
+                    Tout garder
+                  </button>
+                  <button type="button" onClick={() => onChange({ ...view, soundsOff: SOUNDS.map((x) => x.sound) })} className="btn-paper rounded-full px-2 py-0.5 font-semibold">
+                    Tout enlever
+                  </button>
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {SOUNDS.map((x) => {
+                    const on = !soundsOff.has(x.sound);
+                    return (
+                      <button
+                        key={x.sound}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => onChange({ ...view, soundsOff: on ? [...soundsOff, x.sound] : [...soundsOff].filter((y) => y !== x.sound) })}
+                        title={`${on ? 'Enlever' : 'Garder'} les ${x.count} kanji${x.count > 1 ? 's' : ''} qui se lisent ${x.label}`}
+                        className={`rounded-full border-2 px-2 py-0.5 text-xs font-bold ${on ? 'border-ink bg-ink text-paper' : 'border-rule-strong opacity-60'}`}
+                      >
+                        <span lang="ja">{x.label}</span> <span className="font-normal opacity-70">{x.count}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-              </details>
+              </div>
             )}
             {/* The kanji board: the radicals by how many kanji they have (一: 18), each count kept or taken off at once (the owner's request). */}
             {board.kind === 'kanji' && (
