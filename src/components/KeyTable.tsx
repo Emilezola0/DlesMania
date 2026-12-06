@@ -74,7 +74,7 @@ export function BoardOptions({
         {orderable && (
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={!!view.ordered} onChange={(e) => onChange({ ...view, ordered: e.target.checked })} />
-            Dans l&apos;ordre du tableau (les clés gardées, de la première à la dernière), au lieu du hasard
+            Dans l&apos;ordre
           </label>
         )}
         {locked ? (
@@ -135,6 +135,18 @@ export function BoardOptions({
         )}
       </div>
     </details>
+  );
+}
+
+/** Shows every square's answer on the board, or hides them again (to study the table). */
+export function PeekToggle({ on, onChange, note }: { on: boolean; onChange: (on: boolean) => void; note?: string }) {
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-2 text-xs">
+      {on && note && <span className="text-ink-faint">{note}</span>}
+      <button type="button" aria-pressed={on} onClick={() => onChange(!on)} className="btn-paper rounded-full px-3 py-1 font-semibold">
+        {on ? '🙈 Masquer les réponses' : '👁 Afficher les réponses'}
+      </button>
+    </div>
   );
 }
 

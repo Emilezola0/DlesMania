@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { KEYS_SOURCE, keyBoard, keyText, loadView, nameKey, nameKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
-import { BoardOptions, KeyCard, KeyTable } from '../components/KeyTable';
+import { BoardOptions, KeyCard, KeyTable, PeekToggle } from '../components/KeyTable';
 import { Coins } from '../components/DleCoin';
 import { clearedToday, clearReward } from '../gacha/economy';
 import { todayKey } from '../lib/date';
@@ -42,6 +42,8 @@ function Game({ board }: { board: KeyBoard }) {
   const econ = useProgress((s) => s.econ);
   const [view, setView] = useState<BoardView>(() => loadView(board));
   const [state, setState] = useState<'ready' | 'playing' | 'over'>('ready');
+  /** Every answer shown on the board, to study it before a game (never during one). */
+  const [peek, setPeek] = useState(false);
   const [found, setFound] = useState<string[]>([]);
   const [text, setText] = useState('');
   const [note, setNote] = useState<{ text: string; good: boolean; key: number } | null>(null);
@@ -137,6 +139,7 @@ function Game({ board }: { board: KeyBoard }) {
     setNote(null);
     setLook(null);
     setClearPay(-1);
+    setPeek(false);
     setState('playing');
   };
 
@@ -269,7 +272,8 @@ function Game({ board }: { board: KeyBoard }) {
       </div>
 
       {/* Found ones in the table as they come; once over, the missed ones too, with a dashed red border. */}
-      <KeyTable board={board} view={view} shown={(i) => got.has(i.id) || state === 'over'} missed={state === 'over' ? (i) => !got.has(i.id) : undefined} onLook={setLook} />
+      {state === 'ready' && <PeekToggle on={peek} onChange={setPeek} note="Elles se masquent quand la partie commence." />}
+      <KeyTable board={board} view={view} shown={(i) => got.has(i.id) || state === 'over' || (peek && state === 'ready')} missed={state === 'over' ? (i) => !got.has(i.id) : undefined} onLook={setLook} />
       {look && <KeyCard item={look} onClose={() => setLook(null)} />}
       {/* Once over, the ones missed with their reading, to learn them. */}
       {state === 'over' && missed.length > 0 && (

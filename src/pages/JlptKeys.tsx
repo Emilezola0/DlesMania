@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { KEYS_SOURCE, afterAnswer, afterOrdered, arrange, freshKeys, keptFirst, keyBoard, keyRight, lastKey, loadKeys, loadView, saveKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
-import { BoardOptions, KeyCard, KeyTable } from '../components/KeyTable';
+import { BoardOptions, KeyCard, KeyTable, PeekToggle } from '../components/KeyTable';
 import { celebrateBig, shake } from '../lib/fx';
 import { sfx } from '../lib/sfx';
 import { useProgress } from '../store/progress';
@@ -23,6 +23,8 @@ function Game({ board }: { board: KeyBoard }) {
   const [state, setState] = useState<'guess' | 'right' | 'wrong'>('guess');
   const [clearPay, setClearPay] = useState(-1);
   const [look, setLook] = useState<KeyItem | null>(null);
+  /** Every answer shown on the board, to study it: no answering meanwhile. */
+  const [peek, setPeek] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   const arena = useRef<HTMLDivElement>(null);
   // The short look at a right answer before the next: Enter cuts it short.
@@ -40,8 +42,8 @@ function Game({ board }: { board: KeyBoard }) {
   const keptLeft = progress.left.filter(kept).length;
 
   useEffect(() => {
-    if (state === 'guess') field.current?.focus({ preventScroll: true });
-  }, [state, entry?.id]);
+    if (state === 'guess' && !peek) field.current?.focus({ preventScroll: true });
+  }, [state, entry?.id, peek]);
 
   const changeView = (v: BoardView) => {
     setView(v);
@@ -70,7 +72,7 @@ function Game({ board }: { board: KeyBoard }) {
     }
   };
   const submit = () => {
-    if (!entry || state !== 'guess' || !typed.trim()) return;
+    if (!entry || state !== 'guess' || peek || !typed.trim()) return;
     if (keyRight(entry, typed)) {
       sfx.correct();
       setState('right');
@@ -217,8 +219,8 @@ function Game({ board }: { board: KeyBoard }) {
               ref={field}
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
-              disabled={state !== 'guess'}
-              placeholder={radical ? 'Son nom en kana ou en romaji, ou son sens…' : 'Sa lecture en kana ou en romaji, ou son sens…'}
+              disabled={state !== 'guess' || peek}
+              placeholder={peek ? 'Masque les réponses pour répondre' : radical ? 'Son nom en kana ou en romaji, ou son sens…' : 'Sa lecture en kana ou en romaji, ou son sens…'}
               autoComplete="off"
               autoCorrect="off"
               autoCapitalize="off"
@@ -240,7 +242,8 @@ function Game({ board }: { board: KeyBoard }) {
         </div>
       )}
 
-      <KeyTable board={board} view={view} shown={shown} current={state !== 'guess' ? entry?.id : undefined} onLook={setLook} />
+      <PeekToggle on={peek} onChange={setPeek} note="Pas de réponse tant qu'elles sont affichées." />
+      <KeyTable board={board} view={view} shown={(i) => peek || shown(i)} current={state !== 'guess' ? entry?.id : undefined} onLook={setLook} />
       {look && <KeyCard item={look} onClose={() => setLook(null)} />}
       <p className="text-xs text-ink-faint">{KEYS_SOURCE}</p>
     </div>
