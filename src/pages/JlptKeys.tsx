@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { KEYS_SOURCE, afterAnswer, freshKeys, keptFirst, keyBoard, keyRight, lastKey, loadKeys, loadView, saveKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
+import { KEYS_SOURCE, afterAnswer, afterOrdered, arrange, freshKeys, keptFirst, keyBoard, keyRight, lastKey, loadKeys, loadView, saveKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
 import { BoardOptions, KeyCard, KeyTable } from '../components/KeyTable';
 import { celebrateBig, shake } from '../lib/fx';
-import { shuffle } from '../lib/rng';
 import { sfx } from '../lib/sfx';
 import { useProgress } from '../store/progress';
 
@@ -47,10 +46,18 @@ function Game({ board }: { board: KeyBoard }) {
   const changeView = (v: BoardView) => {
     setView(v);
     saveView(board, v);
+    // In order or at random: what's left is laid out again.
+    if (!!v.ordered !== !!view.ordered) {
+      const p = { ...progress, left: arrange(board, progress.left, !!v.ordered) };
+      setProgress(p);
+      saveKeys(board, p);
+      setState('guess');
+      setTyped('');
+    }
   };
   const move = (right: boolean) => {
     window.clearTimeout(wait.current);
-    const next = afterAnswer(ordered, right, kept);
+    const next = view.ordered ? afterOrdered(ordered, right, kept) : afterAnswer(ordered, right, kept);
     setProgress(next);
     saveKeys(board, next);
     setTyped('');
@@ -77,7 +84,8 @@ function Game({ board }: { board: KeyBoard }) {
   const restart = (ask = false) => {
     if (ask && !window.confirm(`Remettre tout le tableau à zéro ? Les ${total - progress.left.length} cases trouvées et les compteurs repartent de zéro.`)) return;
     sfx.click();
-    const p = freshKeys(board);
+    const fresh = freshKeys(board);
+    const p = { ...fresh, left: arrange(board, fresh.left, !!view.ordered) };
     setProgress(p);
     saveKeys(board, p);
     setState('guess');
@@ -90,7 +98,7 @@ function Game({ board }: { board: KeyBoard }) {
     const back = board.items.filter((i) => kept(i.id) && !left.has(i.id)).map((i) => i.id);
     if (!back.length || !window.confirm(`Remettre à zéro les ${back.length} cases trouvées dans les clés gardées ? Les autres clés gardent leur progression.`)) return;
     sfx.click();
-    const p = { ...progress, left: shuffle([...progress.left, ...back], Math.random) };
+    const p = { ...progress, left: arrange(board, [...progress.left, ...back], !!view.ordered) };
     setProgress(p);
     saveKeys(board, p);
     setState('guess');
@@ -150,7 +158,7 @@ function Game({ board }: { board: KeyBoard }) {
         )}
       </div>
       <div className="mx-auto max-w-2xl">
-        <BoardOptions board={board} view={view} onChange={changeView} />
+        <BoardOptions board={board} view={view} onChange={changeView} orderable />
       </div>
 
       {!progress.left.length ? (

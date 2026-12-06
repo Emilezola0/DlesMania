@@ -44,7 +44,20 @@ export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void 
 }
 
 /** Which families are on the board, and whether the bands are packed: the player's choice. */
-export function BoardOptions({ board, view, onChange, locked }: { board: KeyBoard; view: BoardView; onChange: (v: BoardView) => void; locked?: boolean }) {
+export function BoardOptions({
+  board,
+  view,
+  onChange,
+  locked,
+  orderable,
+}: {
+  board: KeyBoard;
+  view: BoardView;
+  onChange: (v: BoardView) => void;
+  locked?: boolean;
+  /** To the Last: asked in the table's order, or at random. */
+  orderable?: boolean;
+}) {
   const off = new Set(view.off);
   const kept = board.families.filter((f) => !off.has(f.id));
   const toggle = (f: KeyFamily) => onChange({ ...view, off: off.has(f.id) ? view.off.filter((n) => n !== f.id) : [...view.off, f.id] });
@@ -58,6 +71,12 @@ export function BoardOptions({ board, view, onChange, locked }: { board: KeyBoar
           <input type="checkbox" checked={view.packed} onChange={(e) => onChange({ ...view, packed: e.target.checked })} />
           Coller les clés les unes aux autres, sans sauter de ligne
         </label>
+        {orderable && (
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={!!view.ordered} onChange={(e) => onChange({ ...view, ordered: e.target.checked })} />
+            Dans l&apos;ordre du tableau (les clés gardées, de la première à la dernière), au lieu du hasard
+          </label>
+        )}
         {locked ? (
           <p className="text-ink-faint">Les clés se choisissent avant de commencer.</p>
         ) : (

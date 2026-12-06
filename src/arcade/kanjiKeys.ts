@@ -158,12 +158,14 @@ export interface BoardView {
   off: number[];
   /** Families one after the other, without starting each on a new line. */
   packed: boolean;
+  /** To the Last: asked in the table's order (the families kept, first to last), not at random. */
+  ordered?: boolean;
 }
 const viewKey = (b: KeyBoard) => `omnidle-jlpt-keys-view:${b.id}`;
 export function loadView(b: KeyBoard): BoardView {
   try {
     const v = JSON.parse(localStorage.getItem(viewKey(b)) ?? 'null') as BoardView | null;
-    if (v && Array.isArray(v.off)) return { off: v.off.filter((n) => b.families.some((f) => f.id === n)), packed: !!v.packed };
+    if (v && Array.isArray(v.off)) return { off: v.off.filter((n) => b.families.some((f) => f.id === n)), packed: !!v.packed, ordered: !!v.ordered };
   } catch {
     // The whole board.
   }
@@ -230,6 +232,25 @@ export function saveKeys(b: KeyBoard, p: LastProgress) {
     // Not kept, that's all.
   }
 }
+/** What's left to find, in the table's order or at random. */
+export function arrange(b: KeyBoard, ids: string[], ordered: boolean): string[] {
+  if (!ordered) return shuffle(ids, Math.random);
+  const at = new Map(b.items.map((i, n) => [i.id, n]));
+  return [...ids].sort((x, y) => (at.get(x) ?? 0) - (at.get(y) ?? 0));
+}
+/** In the table's order: right, it leaves; wrong, it comes back after the next few played (the order kept otherwise). */
+export function afterOrdered(p: LastProgress, right: boolean, played: (id: string) => boolean): LastProgress {
+  const [head, ...rest] = p.left;
+  if (right) return { left: rest, right: p.right + 1, wrong: p.wrong };
+  const n = Math.min(rest.filter(played).length, 5);
+  let at = rest.length;
+  if (n > 0) {
+    let seen = 0;
+    at = rest.findIndex((id) => played(id) && ++seen === n) + 1;
+  }
+  return { left: [...rest.slice(0, at), head, ...rest.slice(at)], right: p.right, wrong: p.wrong + 1 };
+}
+
 /** The next one asked comes first among the families kept: moved to the front of what's left. */
 export function keptFirst(p: LastProgress, kept: (id: string) => boolean): LastProgress {
   const i = p.left.findIndex(kept);
