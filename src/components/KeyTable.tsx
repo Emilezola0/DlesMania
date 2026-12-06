@@ -2,14 +2,32 @@
 // Them All, src/pages/JlptKeysName.tsx): one band per family, its head square first (thick border), its squares after,
 // in the table's colours. The player keeps or takes off families, and packs the bands without starting each on a new
 // line (the owner's request). All in French, but what's learnt.
-import { GRADE_NAME, SOUNDS, inView, type BoardView, type KeyBoard, type KeyFamily, type KeyItem } from '../arcade/kanjiKeys';
+import {
+  GRADE_NAME,
+  SOUNDS,
+  inView,
+  type BoardView,
+  type KeyBoard,
+  type KeyFamily,
+  type KeyItem,
+} from "../arcade/kanjiKeys";
 
 /** A square's card: the kanji or radical, its reading or names, what it means, and where it comes from. */
-export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void }) {
+export function KeyCard({
+  item,
+  onClose,
+}: {
+  item: KeyItem;
+  onClose: () => void;
+}) {
   const r = item.radical!;
   return (
     <div className="page mx-auto flex max-w-md items-center gap-4 rounded-md p-4">
-      <span lang="ja" className="grid size-16 shrink-0 place-items-center rounded border border-black/25 font-serif text-4xl font-bold text-[#141414]" style={{ background: item.colour }}>
+      <span
+        lang="ja"
+        className="grid size-16 shrink-0 place-items-center rounded border border-black/25 font-serif text-4xl font-bold text-[#141414]"
+        style={{ background: item.colour }}
+      >
         {item.text}
       </span>
       <div className="min-w-0 text-left">
@@ -18,17 +36,18 @@ export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void 
         </p>
         <p className="font-semibold">{item.meaning}</p>
         <p className="text-sm text-ink-faint">
-          {item.kind === 'kanji' ? (
+          {item.kind === "kanji" ? (
             <>
-              Clé {r.number} <span lang="ja">{r.char}</span> ({r.meaning}) · {GRADE_NAME[item.grade!]}
-              {item.book ? ` · n° ${item.book} du livre` : ''}
+              Clé {r.number} <span lang="ja">{r.char}</span> ({r.meaning}) ·{" "}
+              {GRADE_NAME[item.grade!]}
+              {item.book ? ` · n° ${item.book} du livre` : ""}
             </>
           ) : (
             <>
-              Clé {r.number} · {r.strokes} trait{r.strokes > 1 ? 's' : ''}
+              Clé {r.number} · {r.strokes} trait{r.strokes > 1 ? "s" : ""}
               {r.variant && (
                 <>
-                  {' '}
+                  {" "}
                   · aussi <span lang="ja">{r.variant}</span>
                 </>
               )}
@@ -36,7 +55,12 @@ export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void 
           )}
         </p>
       </div>
-      <button type="button" onClick={() => onClose()} className="ml-auto self-start text-ink-faint hover:text-ink" aria-label="Fermer">
+      <button
+        type="button"
+        onClick={() => onClose()}
+        className="ml-auto self-start text-ink-faint hover:text-ink"
+        aria-label="Fermer"
+      >
         ✕
       </button>
     </div>
@@ -60,48 +84,75 @@ export function BoardOptions({
 }) {
   const off = new Set(view.off);
   const kept = board.families.filter((f) => !off.has(f.id));
-  const soundsOff = new Set(board.kind === 'kanji' ? (view.soundsOff ?? []) : []);
-  const toggle = (f: KeyFamily) => onChange({ ...view, off: off.has(f.id) ? view.off.filter((n) => n !== f.id) : [...view.off, f.id] });
+  const soundsOff = new Set(
+    board.kind === "kanji" ? (view.soundsOff ?? []) : [],
+  );
+  const toggle = (f: KeyFamily) =>
+    onChange({
+      ...view,
+      off: off.has(f.id)
+        ? view.off.filter((n) => n !== f.id)
+        : [...view.off, f.id],
+    });
   return (
     <details className="page rounded-md p-3 text-sm">
       <summary className="cursor-pointer font-display font-bold">
-        {board.kind === 'kanji' ? 'Clés' : 'Groupes'} gardées : {kept.length} / {board.families.length}
-        {soundsOff.size > 0 && ` · sons : ${SOUNDS.length - soundsOff.size} / ${SOUNDS.length}`} · {board.items.filter(inView(view)).length} cases
+        {board.kind === "kanji" ? "Clés" : "Groupes"} gardées : {kept.length} /{" "}
+        {board.families.length}
+        {soundsOff.size > 0 &&
+          ` · sons : ${SOUNDS.length - soundsOff.size} / ${SOUNDS.length}`}{" "}
+        · {board.items.filter(inView(view)).length} cases
       </summary>
       <div className="mt-3 space-y-3">
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={view.packed} onChange={(e) => onChange({ ...view, packed: e.target.checked })} />
+          <input
+            type="checkbox"
+            checked={view.packed}
+            onChange={(e) => onChange({ ...view, packed: e.target.checked })}
+          />
           Coller les clés les unes aux autres, sans sauter de ligne
         </label>
         {orderable && (
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={!!view.ordered} onChange={(e) => onChange({ ...view, ordered: e.target.checked })} />
+            <input
+              type="checkbox"
+              checked={!!view.ordered}
+              onChange={(e) => onChange({ ...view, ordered: e.target.checked })}
+            />
             Dans l&apos;ordre
           </label>
         )}
         {locked ? (
-          <p className="text-ink-faint">Les clés se choisissent avant de commencer.</p>
+          <p className="text-ink-faint">
+            Les clés se choisissent avant de commencer.
+          </p>
         ) : (
           <>
-            <div className="flex gap-2">
-              <button type="button" onClick={() => onChange({ ...view, off: [] })} className="btn-paper rounded-full px-3 py-1 font-semibold">
-                Tout garder
-              </button>
-              <button type="button" onClick={() => onChange({ ...view, off: board.families.map((f) => f.id) })} className="btn-paper rounded-full px-3 py-1 font-semibold">
-                Tout enlever
-              </button>
-            </div>
             {/* The kanji board: its kanji by their sound, each sound kept or taken off (the owner's request), with its count. */}
-            {board.kind === 'kanji' && (
+            {board.kind === "kanji" && (
               <details className="space-y-1">
                 <summary className="cursor-pointer text-xs font-semibold text-ink-faint">
-                  Par prononciation (le petit chiffre : combien de kanjis) · {SOUNDS.length - soundsOff.size} / {SOUNDS.length} sons
+                  Par prononciation (le petit chiffre : combien de kanjis) ·{" "}
+                  {SOUNDS.length - soundsOff.size} / {SOUNDS.length} sons
                 </summary>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                  <button type="button" onClick={() => onChange({ ...view, soundsOff: [] })} className="btn-paper rounded-full px-2 py-0.5 font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => onChange({ ...view, soundsOff: [] })}
+                    className="btn-paper rounded-full px-2 py-0.5 font-semibold"
+                  >
                     Tout garder
                   </button>
-                  <button type="button" onClick={() => onChange({ ...view, soundsOff: SOUNDS.map((x) => x.sound) })} className="btn-paper rounded-full px-2 py-0.5 font-semibold">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        ...view,
+                        soundsOff: SOUNDS.map((x) => x.sound),
+                      })
+                    }
+                    className="btn-paper rounded-full px-2 py-0.5 font-semibold"
+                  >
                     Tout enlever
                   </button>
                 </p>
@@ -113,11 +164,21 @@ export function BoardOptions({
                         key={x.sound}
                         type="button"
                         aria-pressed={on}
-                        onClick={() => onChange({ ...view, soundsOff: on ? [...soundsOff, x.sound] : [...soundsOff].filter((y) => y !== x.sound) })}
-                        title={`${on ? 'Enlever' : 'Garder'} les ${x.count} kanji${x.count > 1 ? 's' : ''} qui se lisent ${x.label}`}
-                        className={`rounded-full border-2 px-2 py-0.5 text-xs font-bold ${on ? 'border-ink bg-ink text-paper' : 'border-rule-strong opacity-60'}`}
+                        onClick={() =>
+                          onChange({
+                            ...view,
+                            soundsOff: on
+                              ? [...soundsOff, x.sound]
+                              : [...soundsOff].filter((y) => y !== x.sound),
+                          })
+                        }
+                        title={`${on ? "Enlever" : "Garder"} les ${x.count} kanji${x.count > 1 ? "s" : ""} qui se lisent ${x.label}`}
+                        className={`rounded-full border-2 px-2 py-0.5 text-xs font-bold ${on ? "border-ink bg-ink text-paper" : "border-rule-strong opacity-60"}`}
                       >
-                        <span lang="ja">{x.label}</span> <span className="font-normal opacity-70">{x.count}</span>
+                        <span lang="ja">{x.label}</span>{" "}
+                        <span className="font-normal opacity-70">
+                          {x.count}
+                        </span>
                       </button>
                     );
                   })}
@@ -125,14 +186,19 @@ export function BoardOptions({
               </details>
             )}
             {/* The kanji board: the radicals by how many kanji they have (一: 18), each count kept or taken off at once (the owner's request). */}
-            {board.kind === 'kanji' && (
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-ink-faint">Par nombre de kanjis dans la clé (le petit chiffre : combien de clés)</p>
-                <div className="flex flex-wrap gap-1.5">
+            {board.kind === "kanji" && (
+              <details>
+                <summary className="cursor-pointer text-xs font-semibold text-ink-faint">
+                  Par nombre de kanjis dans la clé (le petit chiffre : combien
+                  de clés)
+                </summary>
+                <div className="mt-1 flex flex-wrap gap-1.5">
                   {[...new Set(board.families.map((f) => f.items.length))]
                     .sort((a, b) => a - b)
                     .map((n) => {
-                      const fams = board.families.filter((f) => f.items.length === n);
+                      const fams = board.families.filter(
+                        (f) => f.items.length === n,
+                      );
                       const ids = new Set(fams.map((f) => f.id));
                       const on = fams.filter((f) => !off.has(f.id)).length;
                       const allOn = on === fams.length;
@@ -140,59 +206,131 @@ export function BoardOptions({
                         <button
                           key={n}
                           type="button"
-                          onClick={() => onChange({ ...view, off: allOn ? [...view.off.filter((x) => !ids.has(x)), ...ids] : view.off.filter((x) => !ids.has(x)) })}
-                          title={`${allOn ? 'Enlever' : 'Garder'} les ${fams.length} clé${fams.length > 1 ? 's' : ''} de ${n} kanji${n > 1 ? 's' : ''} : ${fams.map((f) => f.head).join(' ')}`}
-                          className={`rounded-full border-2 px-2 py-0.5 text-xs font-bold ${allOn ? 'border-ink bg-ink text-paper' : on ? 'border-ink' : 'border-rule-strong opacity-60'}`}
+                          onClick={() =>
+                            onChange({
+                              ...view,
+                              off: allOn
+                                ? [
+                                    ...view.off.filter((x) => !ids.has(x)),
+                                    ...ids,
+                                  ]
+                                : view.off.filter((x) => !ids.has(x)),
+                            })
+                          }
+                          title={`${allOn ? "Enlever" : "Garder"} les ${fams.length} clé${fams.length > 1 ? "s" : ""} de ${n} kanji${n > 1 ? "s" : ""} : ${fams.map((f) => f.head).join(" ")}`}
+                          className={`rounded-full border-2 px-2 py-0.5 text-xs font-bold ${allOn ? "border-ink bg-ink text-paper" : on ? "border-ink" : "border-rule-strong opacity-60"}`}
                         >
-                          {n} <span className="font-normal opacity-70">×{fams.length}</span>
+                          {n}{" "}
+                          <span className="font-normal opacity-70">
+                            ×{fams.length}
+                          </span>
                         </button>
                       );
                     })}
                 </div>
-              </div>
+              </details>
             )}
-            {/* The kanji board's radicals by their strokes, each group kept or taken off at once; the radicals' board as it is. */}
-            {[...new Set(board.families.map((f) => f.group ?? 0))].map((g) => {
-              const fams = board.families.filter((f) => (f.group ?? 0) === g);
-              const allOn = fams.every((f) => !off.has(f.id));
-              const ids = new Set(fams.map((f) => f.id));
-              return (
-                <div key={g} className="flex flex-wrap items-center gap-1.5">
-                  {g > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => onChange({ ...view, off: allOn ? [...view.off.filter((n) => !ids.has(n)), ...ids] : view.off.filter((n) => !ids.has(n)) })}
-                      title={allOn ? 'Enlever toutes ces clés' : 'Garder toutes ces clés'}
-                      className={`w-20 shrink-0 rounded-full border-2 px-2 py-0.5 text-left text-xs font-bold ${allOn ? 'border-ink bg-ink text-paper' : 'border-rule-strong'}`}
-                    >
-                      {g} trait{g > 1 ? 's' : ''}
-                    </button>
-                  )}
-                  <ul className="flex flex-wrap gap-1.5">
-                    {fams.map((f) => (
-                      <li key={f.id}>
-                        <button
-                          type="button"
-                          aria-pressed={!off.has(f.id)}
-                          onClick={() => toggle(f)}
-                          title={f.label}
-                          className={`inline-flex items-center gap-1.5 rounded-full border-2 px-2.5 py-0.5 ${off.has(f.id) ? 'border-rule-strong opacity-50 line-through' : 'border-ink'}`}
-                        >
-                          <span
-                            lang="ja"
-                            className="inline-grid size-6 place-items-center rounded font-serif font-bold text-[#141414]"
-                            style={{ background: board.kind === 'kanji' ? f.colour : '#e8e8e8' }}
-                          >
-                            {f.head}
-                          </span>
-                          <span className="text-xs text-ink-faint">{f.items.length}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+            <details open>
+              <summary className="cursor-pointer text-xs font-semibold text-ink-faint">
+                {board.kind === "kanji"
+                  ? "Par clé, rangées par traits (le petit chiffre : combien de kanjis)"
+                  : "Par groupe de traits (le petit chiffre : combien de clés)"}{" "}
+                · {kept.length} / {board.families.length}
+              </summary>
+              <div className="mt-1 space-y-3">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onChange({ ...view, off: [] })}
+                    className="btn-paper rounded-full px-3 py-1 font-semibold"
+                  >
+                    Tout garder
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        ...view,
+                        off: board.families.map((f) => f.id),
+                      })
+                    }
+                    className="btn-paper rounded-full px-3 py-1 font-semibold"
+                  >
+                    Tout enlever
+                  </button>
                 </div>
-              );
-            })}
+                {/* The kanji board's radicals by their strokes, each group kept or taken off at once; the radicals' board as it is. */}
+                {[...new Set(board.families.map((f) => f.group ?? 0))].map(
+                  (g) => {
+                    const fams = board.families.filter(
+                      (f) => (f.group ?? 0) === g,
+                    );
+                    const allOn = fams.every((f) => !off.has(f.id));
+                    const ids = new Set(fams.map((f) => f.id));
+                    return (
+                      <div
+                        key={g}
+                        className="flex flex-wrap items-center gap-1.5"
+                      >
+                        {g > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChange({
+                                ...view,
+                                off: allOn
+                                  ? [
+                                      ...view.off.filter((n) => !ids.has(n)),
+                                      ...ids,
+                                    ]
+                                  : view.off.filter((n) => !ids.has(n)),
+                              })
+                            }
+                            title={
+                              allOn
+                                ? "Enlever toutes ces clés"
+                                : "Garder toutes ces clés"
+                            }
+                            className={`w-20 shrink-0 rounded-full border-2 px-2 py-0.5 text-left text-xs font-bold ${allOn ? "border-ink bg-ink text-paper" : "border-rule-strong"}`}
+                          >
+                            {g} trait{g > 1 ? "s" : ""}
+                          </button>
+                        )}
+                        <ul className="flex flex-wrap gap-1.5">
+                          {fams.map((f) => (
+                            <li key={f.id}>
+                              <button
+                                type="button"
+                                aria-pressed={!off.has(f.id)}
+                                onClick={() => toggle(f)}
+                                title={f.label}
+                                className={`inline-flex items-center gap-1.5 rounded-full border-2 px-2.5 py-0.5 ${off.has(f.id) ? "border-rule-strong opacity-50 line-through" : "border-ink"}`}
+                              >
+                                <span
+                                  lang="ja"
+                                  className="inline-grid size-6 place-items-center rounded font-serif font-bold text-[#141414]"
+                                  style={{
+                                    background:
+                                      board.kind === "kanji"
+                                        ? f.colour
+                                        : "#e8e8e8",
+                                  }}
+                                >
+                                  {f.head}
+                                </span>
+                                <span className="text-xs text-ink-faint">
+                                  {f.items.length}
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  },
+                )}
+              </div>
+            </details>
           </>
         )}
       </div>
@@ -201,12 +339,25 @@ export function BoardOptions({
 }
 
 /** Shows every square's answer on the board, or hides them again (to study the table). */
-export function PeekToggle({ on, onChange, note }: { on: boolean; onChange: (on: boolean) => void; note?: string }) {
+export function PeekToggle({
+  on,
+  onChange,
+  note,
+}: {
+  on: boolean;
+  onChange: (on: boolean) => void;
+  note?: string;
+}) {
   return (
     <div className="flex flex-wrap items-center justify-end gap-2 text-xs">
       {on && note && <span className="text-ink-faint">{note}</span>}
-      <button type="button" aria-pressed={on} onClick={() => onChange(!on)} className="btn-paper rounded-full px-3 py-1 font-semibold">
-        {on ? '🙈 Masquer les réponses' : '👁 Afficher les réponses'}
+      <button
+        type="button"
+        aria-pressed={on}
+        onClick={() => onChange(!on)}
+        className="btn-paper rounded-full px-3 py-1 font-semibold"
+      >
+        {on ? "🙈 Masquer les réponses" : "👁 Afficher les réponses"}
       </button>
     </div>
   );
@@ -232,58 +383,91 @@ export function KeyTable({
   onLook: (i: KeyItem) => void;
 }) {
   const on = inView(view);
-  const families = board.families.map((f) => ({ ...f, items: f.items.filter(on) })).filter((f) => f.items.length);
-  if (!families.length) return <p className="text-center text-sm text-ink-faint">Aucune clé gardée : choisis-en au moins une.</p>;
+  const families = board.families
+    .map((f) => ({ ...f, items: f.items.filter(on) }))
+    .filter((f) => f.items.length);
+  if (!families.length)
+    return (
+      <p className="text-center text-sm text-ink-faint">
+        Aucune clé gardée : choisis-en au moins une.
+      </p>
+    );
   return (
-    <div className="grid gap-[3px]" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(46px, 1fr))' }}>
+    <div
+      className="grid gap-[3px]"
+      style={{ gridTemplateColumns: "repeat(auto-fill, minmax(46px, 1fr))" }}
+    >
       {families.map((f) => [
         <div
           key={`h${f.id}`}
           title={f.label}
-          className={`relative flex aspect-square flex-col items-center justify-center rounded-[3px] border-[3px] border-black ${board.kind === 'kanji' ? 'text-[#141414]' : 'text-white'}`}
-          style={{ background: f.colour, gridColumnStart: view.packed ? undefined : 1 }}
+          className={`relative flex aspect-square flex-col items-center justify-center rounded-[3px] border-[3px] border-black ${board.kind === "kanji" ? "text-[#141414]" : "text-white"}`}
+          style={{
+            background: f.colour,
+            gridColumnStart: view.packed ? undefined : 1,
+          }}
         >
-          <span className="absolute left-0.5 top-0 text-[8px] font-bold leading-tight opacity-70">{board.kind === 'kanji' ? f.id : ''}</span>
-          {board.kind === 'kanji' ? (
+          <span className="absolute left-0.5 top-0 text-[8px] font-bold leading-tight opacity-70">
+            {board.kind === "kanji" ? f.id : ""}
+          </span>
+          {board.kind === "kanji" ? (
             <>
-              <span lang="ja" className="font-serif text-xl font-bold leading-none sm:text-2xl">
+              <span
+                lang="ja"
+                className="font-serif text-xl font-bold leading-none sm:text-2xl"
+              >
                 {f.head}
               </span>
               {f.headVariant && (
-                <span lang="ja" className="font-serif text-xs font-bold leading-none opacity-80">
+                <span
+                  lang="ja"
+                  className="font-serif text-xs font-bold leading-none opacity-80"
+                >
                   {f.headVariant}
                 </span>
               )}
             </>
           ) : (
             <>
-              <span className="font-serif text-xl font-bold leading-none">{f.head}</span>
-              <span className="text-[8px] leading-none">trait{f.head === '1' ? '' : 's'}</span>
+              <span className="font-serif text-xl font-bold leading-none">
+                {f.head}
+              </span>
+              <span className="text-[8px] leading-none">
+                trait{f.head === "1" ? "" : "s"}
+              </span>
             </>
           )}
         </div>,
         ...f.items.map((i) => {
           const open = shown(i);
           const here = i.id === current;
-          const visible = open || i.kind === 'radical';
+          const visible = open || i.kind === "radical";
           return (
             <button
               type="button"
               key={i.id}
               disabled={!open}
               onClick={() => onLook(i)}
-              title={open ? `${i.text} · ${i.reading} · ${i.meaning}` : undefined}
-              className={`relative flex aspect-square min-w-0 flex-col items-center justify-center overflow-hidden rounded-[3px] border text-[#141414] transition ${here ? 'z-10 scale-125 border-2 border-[#141414] shadow-lg' : missed?.(i) ? 'border-2 border-dashed border-[#c0392b]' : 'border-black/25'} ${open ? 'animate-pop cursor-pointer hover:brightness-95' : `cursor-default ${visible ? 'opacity-45' : 'opacity-30'}`}`}
+              title={
+                open ? `${i.text} · ${i.reading} · ${i.meaning}` : undefined
+              }
+              className={`relative flex aspect-square min-w-0 flex-col items-center justify-center overflow-hidden rounded-[3px] border text-[#141414] transition ${here ? "z-10 scale-125 border-2 border-[#141414] shadow-lg" : missed?.(i) ? "border-2 border-dashed border-[#c0392b]" : "border-black/25"} ${open ? "animate-pop cursor-pointer hover:brightness-95" : `cursor-default ${visible ? "opacity-45" : "opacity-30"}`}`}
               style={{ background: i.colour }}
             >
               {visible && (
-                <span lang="ja" className="font-serif text-xl font-bold leading-none sm:text-2xl">
+                <span
+                  lang="ja"
+                  className="font-serif text-xl font-bold leading-none sm:text-2xl"
+                >
                   {i.text}
                 </span>
               )}
               {open && (
-                <span lang="ja" className="max-w-full truncate px-0.5 text-[8px] leading-tight sm:text-[9px]">
-                  {i.kind === 'radical' ? i.radical!.names[0] : i.reading}
+                <span
+                  lang="ja"
+                  className="max-w-full truncate px-0.5 text-[8px] leading-tight sm:text-[9px]"
+                >
+                  {i.kind === "radical" ? i.radical!.names[0] : i.reading}
                 </span>
               )}
             </button>
