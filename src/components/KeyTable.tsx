@@ -89,6 +89,33 @@ export function BoardOptions({
                 Tout enlever
               </button>
             </div>
+            {/* The kanji board: the radicals by how many kanji they have (一: 18), each count kept or taken off at once (the owner's request). */}
+            {board.kind === 'kanji' && (
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-ink-faint">Par nombre de kanjis dans la clé (le petit chiffre : combien de clés)</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {[...new Set(board.families.map((f) => f.items.length))]
+                    .sort((a, b) => a - b)
+                    .map((n) => {
+                      const fams = board.families.filter((f) => f.items.length === n);
+                      const ids = new Set(fams.map((f) => f.id));
+                      const on = fams.filter((f) => !off.has(f.id)).length;
+                      const allOn = on === fams.length;
+                      return (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() => onChange({ ...view, off: allOn ? [...view.off.filter((x) => !ids.has(x)), ...ids] : view.off.filter((x) => !ids.has(x)) })}
+                          title={`${allOn ? 'Enlever' : 'Garder'} les ${fams.length} clé${fams.length > 1 ? 's' : ''} de ${n} kanji${n > 1 ? 's' : ''} : ${fams.map((f) => f.head).join(' ')}`}
+                          className={`rounded-full border-2 px-2 py-0.5 text-xs font-bold ${allOn ? 'border-ink bg-ink text-paper' : on ? 'border-ink' : 'border-rule-strong opacity-60'}`}
+                        >
+                          {n} <span className="font-normal opacity-70">×{fams.length}</span>
+                        </button>
+                      );
+                    })}
+                </div>
+              </div>
+            )}
             {/* The kanji board's radicals by their strokes, each group kept or taken off at once; the radicals' board as it is. */}
             {[...new Set(board.families.map((f) => f.group ?? 0))].map((g) => {
               const fams = board.families.filter((f) => (f.group ?? 0) === g);
