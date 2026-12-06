@@ -12,38 +12,37 @@
 //
 // The PCIC writes collocations (« ser ~ alto/bajo », « gafas ~ de sol/graduadas »): the words standing alone are kept
 // (alto, bajo, gafas); a frame verb's words (ser, estar, tener…) are kept, the rest of a collocation isn't.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
-const ROOT = new URL("..", import.meta.url);
-const PCIC_JSON = new URL("scripts/data/es/vocab-pcic.json", ROOT);
-const FR = new URL("scripts/data/es/vocab-fr.txt", ROOT);
-const OUT = new URL("src/data/es-vocab.json", ROOT);
-const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+const ROOT = new URL('..', import.meta.url);
+const PCIC_JSON = new URL('scripts/data/es/vocab-pcic.json', ROOT);
+const FR = new URL('scripts/data/es/vocab-fr.txt', ROOT);
+const OUT = new URL('src/data/es-vocab.json', ROOT);
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 function readPcic(dir) {
   const strip = (s) =>
     s
-      .replace(/<em>[\s\S]*?<\/em>/g, "")
-      .replace(/<p>[\s\S]*?<\/p>/g, "")
-      .replace(/<[^>]+>/g, "")
-      .replace(/\[[^\]]*\]/g, "")
-      .replace(/&nbsp;/g, " ")
-      .replace(/&amp;/g, "&")
-      .replace(/\s+/g, " ")
+      .replace(/<em>[\s\S]*?<\/em>/g, '')
+      .replace(/<p>[\s\S]*?<\/p>/g, '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ')
       .trim();
   const items = [];
-  for (const span of ["a1-a2", "b1-b2", "c1-c2"]) {
+  for (const span of ['a1-a2', 'b1-b2', 'c1-c2']) {
     for (const [kind, general] of [
-      ["09_nociones_especificas", false],
-      ["08_nociones_generales", true],
+      ['09_nociones_especificas', false],
+      ['08_nociones_generales', true],
     ]) {
-      const h = readFileSync(`${dir}/${kind}_inventario_${span}.htm`, "utf8");
-      let section = "";
-      const re =
-        /<h2 id="p(\d+)">([\s\S]*?)<\/h2>|<td headers="p[\d_]+?(a1|a2|b1|b2|c1|c2)">([\s\S]*?)<\/td>/g;
+      const h = readFileSync(`${dir}/${kind}_inventario_${span}.htm`, 'utf8');
+      let section = '';
+      const re = /<h2 id="p(\d+)">([\s\S]*?)<\/h2>|<td headers="p[\d_]+?(a1|a2|b1|b2|c1|c2)">([\s\S]*?)<\/td>/g;
       let m;
       while ((m = re.exec(h))) {
-        if (m[2]) section = `${general ? "g" : "e"}${m[1]}`;
+        if (m[2]) section = `${general ? 'g' : 'e'}${m[1]}`;
         else
           for (const li of m[4].matchAll(/<li>([\s\S]*?)<\/li>/g))
             items.push({
@@ -64,39 +63,30 @@ function words(items) {
   const single = (s) => /^[a-záéíóúüñ]+$/i.test(s);
   const clean = (s) =>
     s
-      .replace(/\([^)]*\)/g, "")
-      .replace(/\s+/g, " ")
-      .replace(/\s+([,.])/g, "$1")
-      .replace(/\.$/, "")
+      .replace(/\([^)]*\)/g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\s+([,.])/g, '$1')
+      .replace(/\.$/, '')
       .trim();
   const seen = new Map();
   const add = (w, o) => {
-    w = clean(w).replace(/^(el|la|los|las|un|una) (?=\S+$)/, "");
-    if (!w || w.length < 2 || /[\d[\]~/+=]/.test(w) || w.split(" ").length > 4)
-      return;
+    w = clean(w).replace(/^(el|la|los|las|un|una) (?=\S+$)/, '');
+    if (!w || w.length < 2 || /[\d[\]~/+=]/.test(w) || w.split(' ').length > 4) return;
     const k = w.toLowerCase();
     if (!seen.has(k)) seen.set(k, [w, o.level, o.section]);
   };
-  const sorted = [...items].sort(
-    (a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level),
-  );
+  const sorted = [...items].sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
   for (const o of sorted) {
     for (let p of o.li.split(/,\s*(?![^()]*\))/)) {
       p = p.trim();
-      if (!p || p.includes("...") || p.includes("…") || p.includes("+"))
-        continue;
-      if (p.includes("~")) {
-        const parts = p.split("~").map(clean);
-        if (FRAME.test(parts[0]))
-          for (const alt of parts.slice(1).join(" ").split("/"))
-            single(alt.trim()) && add(alt.trim(), o);
-        else
-          for (const h of parts[0].split("/"))
-            h.trim().split(" ").length <= 3 && add(h.trim(), o);
-      } else if (p.includes("/")) {
-        const alts = p.split("/").map(clean);
-        if (alts.every((a) => a.split(" ").length <= 3))
-          alts.forEach((a) => add(a, o));
+      if (!p || p.includes('...') || p.includes('…') || p.includes('+')) continue;
+      if (p.includes('~')) {
+        const parts = p.split('~').map(clean);
+        if (FRAME.test(parts[0])) for (const alt of parts.slice(1).join(' ').split('/')) single(alt.trim()) && add(alt.trim(), o);
+        else for (const h of parts[0].split('/')) h.trim().split(' ').length <= 3 && add(h.trim(), o);
+      } else if (p.includes('/')) {
+        const alts = p.split('/').map(clean);
+        if (alts.every((a) => a.split(' ').length <= 3)) alts.forEach((a) => add(a, o));
       } else add(p, o);
     }
   }
@@ -105,23 +95,20 @@ function words(items) {
 
 if (process.env.PCIC) {
   const list = words(readPcic(process.env.PCIC));
-  writeFileSync(
-    PCIC_JSON,
-    `${JSON.stringify(list).replace(/\],\[/g, "],\n[")}\n`,
-  );
+  writeFileSync(PCIC_JSON, `${JSON.stringify(list).replace(/\],\[/g, '],\n[')}\n`);
   console.log(`${list.length} words from the PCIC`);
 }
 
 // ----- the words with their French (AI), into the game's data -----
-const pcic = JSON.parse(readFileSync(PCIC_JSON, "utf8"));
+const pcic = JSON.parse(readFileSync(PCIC_JSON, 'utf8'));
 // A line (fields split by |): the PCIC's word, ">" its shown form if it's changed (azules > azul), its gender (m, f, mf, mpl, fpl, or
 // nothing), its French; "-" for a word left out (a fragment of a collocation: « carne de »).
 const fr = new Map();
 if (existsSync(FR)) {
-  for (const line of readFileSync(FR, "utf8").split(/\r?\n/)) {
-    if (!line.trim() || line.startsWith("#")) continue;
-    const [key, gender = "", french = ""] = line.split("|");
-    const [word, shown] = key.split(">").map((s) => s.trim());
+  for (const line of readFileSync(FR, 'utf8').split(/\r?\n/)) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const [key, gender = '', french = ''] = line.split('|');
+    const [word, shown] = key.split('>').map((s) => s.trim());
     fr.set(word, {
       shown: shown || word,
       gender: gender.trim(),
@@ -134,39 +121,30 @@ const taken = new Set();
 let missing = 0;
 for (const [word, level, section] of pcic) {
   // C1 and C2's collocations (« ostentar un cargo ») are left out: their words standing alone are kept.
-  if ((level === "C1" || level === "C2") && word.includes(" ")) continue;
+  if ((level === 'C1' || level === 'C2') && word.includes(' ')) continue;
   const t = fr.get(word);
   if (!t) {
     missing++;
     continue;
   }
-  if (t.gender === "-" || !t.french) continue;
+  if (t.gender === '-' || !t.french) continue;
   if (taken.has(t.shown.toLowerCase())) continue;
   taken.add(t.shown.toLowerCase());
-  levels
-    .find((l) => l.level === level)
-    .words.push([t.shown, t.french, section, t.gender]);
+  levels.find((l) => l.level === level).words.push([t.shown, t.french, section, t.gender]);
 }
-const extra = existsSync(new URL("scripts/data/es/vocab-extra.txt", ROOT))
-  ? readFileSync(new URL("scripts/data/es/vocab-extra.txt", ROOT), "utf8")
-  : "";
+const extra = existsSync(new URL('scripts/data/es/vocab-extra.txt', ROOT)) ? readFileSync(new URL('scripts/data/es/vocab-extra.txt', ROOT), 'utf8') : '';
 // The words the PCIC names by kind only (« [números cardinales] », « el + [día de la semana] », « en + [mes] »): numbers, days and months.
 for (const line of extra.split(/\r?\n/)) {
-  if (!line.trim() || line.startsWith("#")) continue;
-  const [word, level, section, gender, french] = line.split("|");
+  if (!line.trim() || line.startsWith('#')) continue;
+  const [word, level, section, gender, french] = line.split('|');
   if (taken.has(word.toLowerCase())) continue;
   taken.add(word.toLowerCase());
-  levels
-    .find((l) => l.level === level)
-    .words.push([word, french, section, gender]);
+  levels.find((l) => l.level === level).words.push([word, french, section, gender]);
 }
 const data = {
   source:
-    "Mots et niveaux : Plan Curricular del Instituto Cervantes, « Niveles de referencia para el español » (nociones generales y específicas, A1–C2) · traductions françaises écrites par IA, à vérifier",
+    'Mots et niveaux : Plan Curricular del Instituto Cervantes, « Niveles de referencia para el español » (nociones generales y específicas, A1–C2) · traductions françaises écrites par IA, à vérifier',
   levels,
 };
-writeFileSync(OUT, `${JSON.stringify(data).replace(/\],\[/g, "],\n[")}\n`);
-console.log(
-  levels.map((l) => `${l.level} ${l.words.length}`).join(" · "),
-  missing ? `· ${missing} without French yet` : "",
-);
+writeFileSync(OUT, `${JSON.stringify(data).replace(/\],\[/g, '],\n[')}\n`);
+console.log(levels.map((l) => `${l.level} ${l.words.length}`).join(' · '), missing ? `· ${missing} without French yet` : '');
