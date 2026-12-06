@@ -93,9 +93,11 @@ export function BoardOptions({
             </div>
             {/* The kanji board: its kanji by their sound, each sound kept or taken off (the owner's request), with its count. */}
             {board.kind === 'kanji' && (
-              <div className="space-y-1">
-                <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink-faint">
+              <details className="space-y-1">
+                <summary className="cursor-pointer text-xs font-semibold text-ink-faint">
                   Par prononciation (le petit chiffre : combien de kanjis) · {SOUNDS.length - soundsOff.size} / {SOUNDS.length} sons
+                </summary>
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-xs">
                   <button type="button" onClick={() => onChange({ ...view, soundsOff: [] })} className="btn-paper rounded-full px-2 py-0.5 font-semibold">
                     Tout garder
                   </button>
@@ -120,7 +122,7 @@ export function BoardOptions({
                     );
                   })}
                 </div>
-              </div>
+              </details>
             )}
             {/* The kanji board: the radicals by how many kanji they have (一: 18), each count kept or taken off at once (the owner's request). */}
             {board.kind === 'kanji' && (
