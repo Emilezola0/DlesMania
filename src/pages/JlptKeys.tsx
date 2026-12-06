@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { KEYS_SOURCE, afterAnswer, afterOrdered, arrange, freshKeys, keptFirst, keyBoard, keyRight, lastKey, loadKeys, loadView, saveKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
+import { KEYS_SOURCE, afterAnswer, afterOrdered, arrange, freshKeys, inView, keptFirst, keyBoard, keyRight, lastKey, loadKeys, loadView, saveKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
 import { BoardOptions, KeyCard, KeyTable, PeekToggle } from '../components/KeyTable';
 import { celebrateBig, shake } from '../lib/fx';
 import { sfx } from '../lib/sfx';
@@ -31,8 +31,8 @@ function Game({ board }: { board: KeyBoard }) {
   const wait = useRef(0);
 
   const byId = new Map(board.items.map((i) => [i.id, i]));
-  const off = new Set(view.off);
-  const kept = (id: string) => !off.has(byId.get(id)!.family);
+  const onBoard = inView(view);
+  const kept = (id: string) => onBoard(byId.get(id)!);
   // The one asked: the first left among the families kept.
   const ordered = keptFirst(progress, kept);
   const entry = ordered.left.length && kept(ordered.left[0]) ? byId.get(ordered.left[0]) : undefined;

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { KEYS_SOURCE, keyBoard, keyText, loadView, nameKey, nameKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
+import { KEYS_SOURCE, inView, keyBoard, keyText, loadView, nameKey, nameKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
 import { BoardOptions, KeyCard, KeyTable, PeekToggle } from '../components/KeyTable';
 import { Coins } from '../components/DleCoin';
 import { clearedToday, clearReward } from '../gacha/economy';
@@ -53,10 +53,7 @@ function Game({ board }: { board: KeyBoard }) {
   useTypeToFocus(input);
 
   // The squares in play: the families kept.
-  const items = useMemo(() => {
-    const off = new Set(view.off);
-    return board.items.filter((i) => !off.has(i.family));
-  }, [board, view.off]);
+  const items = useMemo(() => board.items.filter(inView(view)), [board, view]);
   const whole = items.length === board.items.length;
   const total = items.length;
   const seconds = Math.max(60, total * SECONDS_EACH);
@@ -84,7 +81,7 @@ function Game({ board }: { board: KeyBoard }) {
   const changeView = (v: BoardView) => {
     setView(v);
     saveView(board, v);
-    setLeft(Math.max(60, board.items.filter((i) => !v.off.includes(i.family)).length * SECONDS_EACH));
+    setLeft(Math.max(60, board.items.filter(inView(v)).length * SECONDS_EACH));
   };
   const finish = (ids: string[]) => {
     setState('over');

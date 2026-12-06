@@ -2,7 +2,7 @@
 // Them All, src/pages/JlptKeysName.tsx): one band per family, its head square first (thick border), its squares after,
 // in the table's colours. The player keeps or takes off families, and packs the bands without starting each on a new
 // line (the owner's request). All in French, but what's learnt.
-import { GRADE_NAME, type BoardView, type KeyBoard, type KeyFamily, type KeyItem } from '../arcade/kanjiKeys';
+import { GRADE_NAME, SOUNDS, inView, type BoardView, type KeyBoard, type KeyFamily, type KeyItem } from '../arcade/kanjiKeys';
 
 /** A square's card: the kanji or radical, its reading or names, what it means, and where it comes from. */
 export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void }) {
@@ -60,11 +60,13 @@ export function BoardOptions({
 }) {
   const off = new Set(view.off);
   const kept = board.families.filter((f) => !off.has(f.id));
+  const soundsOff = new Set(board.kind === 'kanji' ? (view.soundsOff ?? []) : []);
   const toggle = (f: KeyFamily) => onChange({ ...view, off: off.has(f.id) ? view.off.filter((n) => n !== f.id) : [...view.off, f.id] });
   return (
     <details className="page rounded-md p-3 text-sm">
       <summary className="cursor-pointer font-display font-bold">
-        {board.kind === 'kanji' ? 'Clés' : 'Groupes'} gardées : {kept.length} / {board.families.length} · {kept.reduce((n, f) => n + f.items.length, 0)} cases
+        {board.kind === 'kanji' ? 'Clés' : 'Groupes'} gardées : {kept.length} / {board.families.length}
+        {soundsOff.size > 0 && ` · sons : ${SOUNDS.length - soundsOff.size} / ${SOUNDS.length}`} · {board.items.filter(inView(view)).length} cases
       </summary>
       <div className="mt-3 space-y-3">
         <label className="flex items-center gap-2">
@@ -89,6 +91,37 @@ export function BoardOptions({
                 Tout enlever
               </button>
             </div>
+            {/* The kanji board: its kanji by their sound, each sound kept or taken off (the owner's request), with its count. */}
+            {board.kind === 'kanji' && (
+              <details className="rounded-md border border-rule p-2">
+                <summary className="cursor-pointer text-xs font-semibold">
+                  Par prononciation : {SOUNDS.length - soundsOff.size} / {SOUNDS.length} sons cochés
+                </summary>
+                <div className="mt-2 space-y-2">
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => onChange({ ...view, soundsOff: [] })} className="btn-paper rounded-full px-3 py-1 text-xs font-semibold">
+                      Tout cocher
+                    </button>
+                    <button type="button" onClick={() => onChange({ ...view, soundsOff: SOUNDS.map((x) => x.sound) })} className="btn-paper rounded-full px-3 py-1 text-xs font-semibold">
+                      Tout décocher
+                    </button>
+                  </div>
+                  <div className="grid max-h-72 gap-x-3 gap-y-0.5 overflow-y-auto" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(7.5rem, 1fr))' }}>
+                    {SOUNDS.map((x) => (
+                      <label key={x.sound} className="flex items-center gap-1.5 whitespace-nowrap">
+                        <input
+                          type="checkbox"
+                          checked={!soundsOff.has(x.sound)}
+                          onChange={(e) => onChange({ ...view, soundsOff: e.target.checked ? [...soundsOff].filter((y) => y !== x.sound) : [...soundsOff, x.sound] })}
+                        />
+                        <span lang="ja">{x.label}</span>
+                        <span className="text-xs text-ink-faint">{x.count}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </details>
+            )}
             {/* The kanji board: the radicals by how many kanji they have (一: 18), each count kept or taken off at once (the owner's request). */}
             {board.kind === 'kanji' && (
               <div className="space-y-1">
@@ -196,8 +229,8 @@ export function KeyTable({
   missed?: (i: KeyItem) => boolean;
   onLook: (i: KeyItem) => void;
 }) {
-  const off = new Set(view.off);
-  const families = board.families.filter((f) => !off.has(f.id));
+  const on = inView(view);
+  const families = board.families.map((f) => ({ ...f, items: f.items.filter(on) })).filter((f) => f.items.length);
   if (!families.length) return <p className="text-center text-sm text-ink-faint">Aucune clé gardée : choisis-en au moins une.</p>;
   return (
     <div className="grid gap-[3px]" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(46px, 1fr))' }}>

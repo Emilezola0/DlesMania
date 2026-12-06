@@ -160,12 +160,37 @@ export interface BoardView {
   packed: boolean;
   /** To the Last: asked in the table's order (the families kept, first to last), not at random. */
   ordered?: boolean;
+  /** The kanji board: sounds taken off (a reading in hiragana), their kanji off the board (the owner's request). */
+  soundsOff?: string[];
+}
+
+/** A kanji's sound: its reading in hiragana (イチ and いち the same). */
+export const soundOf = (i: KeyItem) => toHiragana(i.reading);
+/** The kanji board's sounds, in the kana's order: each with its kanji count and how it's written (カ・か). */
+export const SOUNDS: { sound: string; label: string; count: number }[] = (() => {
+  const m = new Map<string, { forms: Set<string>; count: number }>();
+  for (const i of KANJI) {
+    const s = soundOf(i);
+    const e = m.get(s) ?? { forms: new Set<string>(), count: 0 };
+    e.forms.add(i.reading);
+    e.count++;
+    m.set(s, e);
+  }
+  return [...m]
+    .map(([sound, e]) => ({ sound, label: [...e.forms].sort().join('・'), count: e.count }))
+    .sort((a, b) => a.sound.localeCompare(b.sound, 'ja'));
+})();
+/** Whether a square is on the board: its family kept, and (a kanji) its sound kept. */
+export function inView(v: BoardView): (i: KeyItem) => boolean {
+  const off = new Set(v.off);
+  const soundsOff = new Set(v.soundsOff ?? []);
+  return (i) => !off.has(i.family) && (i.kind !== 'kanji' || !soundsOff.has(soundOf(i)));
 }
 const viewKey = (b: KeyBoard) => `omnidle-jlpt-keys-view:${b.id}`;
 export function loadView(b: KeyBoard): BoardView {
   try {
     const v = JSON.parse(localStorage.getItem(viewKey(b)) ?? 'null') as BoardView | null;
-    if (v && Array.isArray(v.off)) return { off: v.off.filter((n) => b.families.some((f) => f.id === n)), packed: !!v.packed, ordered: !!v.ordered };
+    if (v && Array.isArray(v.off)) return { off: v.off.filter((n) => b.families.some((f) => f.id === n)), packed: !!v.packed, ordered: !!v.ordered, soundsOff: Array.isArray(v.soundsOff) ? v.soundsOff : [] };
   } catch {
     // The whole board.
   }
