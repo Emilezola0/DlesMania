@@ -61,6 +61,8 @@ function words(items) {
   const FRAME =
     /^(ser|estar|tener|llevar|hacer|ponerse|quedarse|sentirse|encontrarse|volverse|parecer|sentir|tener el pelo|tener los ojos|estar\/ponerse|ser\/estar|estar\/sentirse|llevar\/tener|tener\/llevar)$/;
   const single = (s) => /^[a-záéíóúüñ]+$/i.test(s);
+  const LEAD = /^(?:(?:a|al|en|de|del|con|sin|por|para|el|la|los|las|un|una|unos|unas)\s+)+/i;
+  const TRAILING = /\s(?:a|al|en|de|del|el|la|los|las|un|una|con|sin|por|para|y|o|que)$/i;
   const clean = (s) =>
     s
       .replace(/\([^)]*\)/g, '')
@@ -82,8 +84,19 @@ function words(items) {
       if (!p || p.includes('...') || p.includes('…') || p.includes('+')) continue;
       if (p.includes('~')) {
         const parts = p.split('~').map(clean);
-        if (FRAME.test(parts[0])) for (const alt of parts.slice(1).join(' ').split('/')) single(alt.trim()) && add(alt.trim(), o);
-        else for (const h of parts[0].split('/')) h.trim().split(' ').length <= 3 && add(h.trim(), o);
+        // A collocation's other words, their articles and prepositions aside (« leer ~ el periódico/una revista »: periódico,
+        // revista; « ir ~ al cine/en coche »: cine, coche), so the everyday words come at the level they're first met.
+        const tails = parts
+          .slice(1)
+          .join(' ')
+          .split('/')
+          .map((t) => clean(t).replace(LEAD, '').trim())
+          .filter((t) => t && !/^[A-ZÁÉÍÓÚÑ]/.test(t) && !TRAILING.test(t));
+        if (FRAME.test(parts[0])) for (const alt of tails) single(alt) && add(alt, o);
+        else {
+          for (const h of parts[0].split('/')) h.trim().split(' ').length <= 3 && add(h.trim(), o);
+          for (const alt of tails) alt.split(' ').length <= 3 && add(alt, o);
+        }
       } else if (p.includes('/')) {
         const alts = p.split('/').map(clean);
         if (alts.every((a) => a.split(' ').length <= 3)) alts.forEach((a) => add(a, o));
@@ -116,15 +129,39 @@ if (existsSync(FR)) {
     });
   }
 }
+// A form met only in a collocation (« comida ~ china », « lavarse ~ las manos ») whose base word (chino, mano) is
+// translated: the base word stands for it.
+const plain = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const translated = new Set([...fr.keys()].filter((k) => fr.get(k).gender !== '-').map(plain));
+function baseOf(word) {
+  const w = plain(word);
+  if (w.includes(' ')) return null;
+  const sing = [w];
+  if (w.endsWith('ces')) sing.push(`${w.slice(0, -3)}z`);
+  if (w.endsWith('es')) sing.push(w.slice(0, -2));
+  if (w.endsWith('s')) sing.push(w.slice(0, -1));
+  for (const s of sing) for (const c of [s, s.endsWith('a') && `${s.slice(0, -1)}o`, s.endsWith('a') && s.slice(0, -1)]) if (c && c !== w && translated.has(c)) return c;
+  return null;
+}
+const byBase = [];
 const levels = LEVELS.map((level) => ({ level, words: [] }));
-const taken = new Set();
+const extra = existsSync(new URL('scripts/data/es/vocab-extra.txt', ROOT)) ? readFileSync(new URL('scripts/data/es/vocab-extra.txt', ROOT), 'utf8') : '';
+const extras = extra
+  .split(/\r?\n/)
+  .filter((line) => line.trim() && !line.startsWith('#'))
+  .map((line) => line.split('|'));
+// The extras keep their level: the same word met later in the PCIC (« primero », « cuarto » at B1) is left to them.
+const taken = new Set(extras.map(([word]) => word.toLowerCase()));
 let missing = 0;
 for (const [word, level, section] of pcic) {
   // C1 and C2's collocations (« ostentar un cargo ») are left out: their words standing alone are kept.
   if ((level === 'C1' || level === 'C2') && word.includes(' ')) continue;
   const t = fr.get(word);
   if (!t) {
-    missing++;
+    if (taken.has(word.toLowerCase())) continue;
+    const b = baseOf(word);
+    if (b) byBase.push(`${word}→${b}`);
+    else missing++;
     continue;
   }
   if (t.gender === '-' || !t.french) continue;
@@ -132,13 +169,11 @@ for (const [word, level, section] of pcic) {
   taken.add(t.shown.toLowerCase());
   levels.find((l) => l.level === level).words.push([t.shown, t.french, section, t.gender]);
 }
-const extra = existsSync(new URL('scripts/data/es/vocab-extra.txt', ROOT)) ? readFileSync(new URL('scripts/data/es/vocab-extra.txt', ROOT), 'utf8') : '';
 // The words the PCIC names by kind only (« [números cardinales] », « el + [día de la semana] », « en + [mes] »): numbers, days and months.
-for (const line of extra.split(/\r?\n/)) {
-  if (!line.trim() || line.startsWith('#')) continue;
-  const [word, level, section, gender, french] = line.split('|');
-  if (taken.has(word.toLowerCase())) continue;
-  taken.add(word.toLowerCase());
+const extraSeen = new Set();
+for (const [word, level, section, gender, french] of extras) {
+  if (extraSeen.has(word.toLowerCase())) continue;
+  extraSeen.add(word.toLowerCase());
   levels.find((l) => l.level === level).words.push([word, french, section, gender]);
 }
 const data = {
@@ -148,3 +183,4 @@ const data = {
 };
 writeFileSync(OUT, `${JSON.stringify(data).replace(/\],\[/g, '],\n[')}\n`);
 console.log(levels.map((l) => `${l.level} ${l.words.length}`).join(' · '), missing ? `· ${missing} without French yet` : '');
+if (process.env.SHOW_BASE) console.log(`${byBase.length} forms left to their base word: ${byBase.join(', ')}`);

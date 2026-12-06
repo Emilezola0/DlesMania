@@ -34,10 +34,10 @@ doscientos|A1|g2||deux cents
 quinientos|A1|g2||cinq cents
 mil|A1|g2||mille
 millón|A1|g2|m|million
-primero|A1|g3||premier
+primero|A1|g3||premier ; d'abord
 segundo|A1|g3||deuxième
 tercero|A1|g3||troisième
-cuarto|A1|g3||quatrième
+cuarto|A1|g3||quatrième ; quart
 quinto|A1|g3||cinquième
 sexto|A1|g3||sixième
 séptimo|A1|g3||septième

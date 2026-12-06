@@ -68,11 +68,13 @@ export function EsKeep({ id, label }: { id: string; label?: string }) {
       type="button"
       onClick={() => (kept ? remove(id) : add([id]))}
       aria-pressed={kept}
+      title={label === '' ? (kept ? 'Dans ma liste de révision (retirer)' : 'Ajouter à ma liste de révision') : undefined}
       className={`rounded-full border px-3 py-1 font-display text-xs font-bold transition ${kept ? 'border-ochre bg-ochre/15 text-ochre' : 'border-rule-strong text-ink-soft hover:text-ink'}`}
     >
-      {label ? (
+      {label !== undefined ? (
         <span lang="es">
-          {kept ? '★' : '☆'} {label}
+          {kept ? '★' : '☆'}
+          {label && ` ${label}`}
         </span>
       ) : kept ? (
         '★ Dans ma liste de révision'

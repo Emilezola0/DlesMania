@@ -168,6 +168,11 @@ const EL_FEMININE = new Set([
   'asma',
   'aya',
   'habla',
+  'álgebra',
+  'alza',
+  'ansia',
+  'haya',
+  'alba',
 ]);
 export function article(e: Pick<EsEntry, 'text' | 'gender'>): string {
   switch (e.gender) {
