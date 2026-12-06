@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { KEYS_SOURCE, afterAnswer, freshKeys, keptFirst, keyBoard, keyRight, lastKey, loadKeys, loadView, saveKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
 import { BoardOptions, KeyCard, KeyTable } from '../components/KeyTable';
 import { celebrateBig, shake } from '../lib/fx';
+import { shuffle } from '../lib/rng';
 import { sfx } from '../lib/sfx';
 import { useProgress } from '../store/progress';
 
@@ -73,7 +74,8 @@ function Game({ board }: { board: KeyBoard }) {
       setState('wrong');
     }
   };
-  const restart = () => {
+  const restart = (ask = false) => {
+    if (ask && !window.confirm(`Remettre tout le tableau à zéro ? Les ${total - progress.left.length} cases trouvées et les compteurs repartent de zéro.`)) return;
     sfx.click();
     const p = freshKeys(board);
     setProgress(p);
@@ -83,7 +85,21 @@ function Game({ board }: { board: KeyBoard }) {
     setLook(null);
   };
 
+  /** Only the families kept: their squares found go back to find, the others' stay found (the owner's request). */
+  const resetKept = () => {
+    const back = board.items.filter((i) => kept(i.id) && !left.has(i.id)).map((i) => i.id);
+    if (!back.length || !window.confirm(`Remettre à zéro les ${back.length} cases trouvées dans les clés gardées ? Les autres clés gardent leur progression.`)) return;
+    sfx.click();
+    const p = { ...progress, left: shuffle([...progress.left, ...back], Math.random) };
+    setProgress(p);
+    saveKeys(board, p);
+    setState('guess');
+    setTyped('');
+    setLook(null);
+  };
+
   const done = total - progress.left.length;
+  const keptFound = keptTotal - keptLeft;
   const shown = (i: KeyItem) => !left.has(i.id) || (state !== 'guess' && i.id === entry?.id);
   const radical = board.kind === 'radical';
   return (
@@ -120,6 +136,18 @@ function Game({ board }: { board: KeyBoard }) {
         <div className="h-2 overflow-hidden rounded-full bg-tile">
           <div className="h-full rounded-full bg-hit transition-all" style={{ width: `${(done / total) * 100}%` }} />
         </div>
+        {done > 0 && (
+          <div className="flex flex-wrap justify-end gap-2 pt-1 text-xs">
+            {keptTotal < total && keptFound > 0 && (
+              <button type="button" onClick={resetKept} className="btn-paper rounded-full px-3 py-1 font-semibold">
+                ↺ Réinitialiser les clés gardées ({keptFound})
+              </button>
+            )}
+            <button type="button" onClick={() => restart(true)} className="btn-paper rounded-full px-3 py-1 font-semibold">
+              ↺ Réinitialiser tout le tableau
+            </button>
+          </div>
+        )}
       </div>
       <div className="mx-auto max-w-2xl">
         <BoardOptions board={board} view={view} onChange={changeView} />
@@ -133,7 +161,7 @@ function Game({ board }: { board: KeyBoard }) {
             {progress.right} bonnes réponses, {progress.wrong} erreurs en chemin.
           </p>
           {clearPay > 0 && <p className="animate-pop font-display text-lg font-bold text-ochre">🏆 +{clearPay} DleCoins pour l&apos;avoir rempli en entier !</p>}
-          <button type="button" onClick={restart} className="btn-ink rounded-md px-6 py-3 font-display font-bold tracking-wider">
+          <button type="button" onClick={() => restart()} className="btn-ink rounded-md px-6 py-3 font-display font-bold tracking-wider">
             Recommencer
           </button>
         </div>
@@ -206,11 +234,6 @@ function Game({ board }: { board: KeyBoard }) {
 
       <KeyTable board={board} view={view} shown={shown} current={state !== 'guess' ? entry?.id : undefined} onLook={setLook} />
       {look && <KeyCard item={look} onClose={() => setLook(null)} />}
-      <div className="text-right">
-        <button type="button" onClick={restart} className="text-xs text-ink-faint underline hover:text-ink">
-          Recommencer le tableau
-        </button>
-      </div>
       <p className="text-xs text-ink-faint">{KEYS_SOURCE}</p>
     </div>
   );

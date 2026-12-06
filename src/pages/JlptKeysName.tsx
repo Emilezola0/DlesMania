@@ -216,6 +216,19 @@ function Game({ board }: { board: KeyBoard }) {
               spellCheck={false}
               className="w-full rounded-xl border border-rule-strong bg-card/90 px-4 py-3 text-lg outline-none ring-accent/30 transition placeholder:text-ink-faint focus:border-accent focus:ring-4"
             />
+            <button
+              type="button"
+              onClick={() => {
+                // Starts over at once: the clock and the squares found back to nothing (the owner's request).
+                if (found.length && !window.confirm(`Recommencer la partie ? Les ${found.length} cases trouvées et le chrono repartent de zéro.`)) return;
+                start();
+                input.current?.focus({ preventScroll: true });
+              }}
+              title="Recommencer la partie"
+              className="btn-paper shrink-0 rounded-md px-4 font-display text-sm font-semibold"
+            >
+              ↺ Recommencer
+            </button>
             <button type="button" onClick={() => finish(found)} className="btn-paper shrink-0 rounded-md px-4 font-display text-sm font-semibold">
               Abandonner
             </button>
