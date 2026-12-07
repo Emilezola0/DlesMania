@@ -11,7 +11,7 @@ import { afterAnswer, type LastProgress } from './toTheLast';
 
 export { PLACE, PLACES, RADICALS, radicalNames, type Place, type Radical };
 
-/** A square of a board: a kanji (asked its reading or meaning) or a radical (asked its name or meaning). */
+/** A square of a board: a kanji (asked its reading) or a radical (asked its name). */
 export interface KeyItem {
   id: string;
   kind: 'kanji' | 'radical';
@@ -118,11 +118,6 @@ export const keyBoard = (id: string | undefined) => KEY_BOARDS.find((b) => b.id 
 /** Typed text as compared: lower case, accents off (but not the kana's ゛), katakana as hiragana, letters, kana and kanji only. */
 export const keyText = (s: string) => toHiragana(s.normalize('NFKD').replace(/[̀-ͯ]/g, '').normalize('NFKC').toLowerCase()).replace(/[^a-z0-9぀-ゟー㐀-鿿⺀-⿕]/g, '');
 
-/** Its meanings, each sense on its own ("second, crochet": second, crochet), and the whole. */
-function senses(meaning: string): string[] {
-  const parts = meaning.split(/[,;/]\s*/).map((s) => s.replace(/\(.*?\)/g, '').trim());
-  return [meaning, ...parts].map(keyText).filter(Boolean);
-}
 /** Its reading or names every way they're typed: kana (either script) and romaji; a radical's names by place too (にんべん). */
 function readingKeys(i: KeyItem): string[] {
   const kana = i.kind === 'radical' ? radicalNames(i.radical!) : [i.reading];
@@ -132,19 +127,19 @@ function readingKeys(i: KeyItem): string[] {
     .filter(Boolean);
 }
 
-/** To the Last: right if it's the reading (or a radical's name), or the meaning. */
+/** To the Last: right if it's the reading (or one of a radical's names). The meaning, in French, isn't an answer (the owner's call, 7 December 2026): it's shown once answered. */
 export function keyRight(i: KeyItem, typed: string): boolean {
   const k = keyText(typed);
-  return !!k && (readingKeys(i).includes(k) || senses(i.meaning).includes(k));
+  return !!k && readingKeys(i).includes(k);
 }
 
 /**
- * Name Them All: how a square is named. A kanji by itself (typed through the IME) or its French meaning (a reading
- * names dozens of kanji at once, so it doesn't count); a radical by its name, its meaning or its shape.
+ * Name Them All: how a square is named. A kanji by itself, typed through the IME (a reading names dozens of kanji at
+ * once, so it doesn't count); a radical by its names or its shape. Never by the meaning (the owner's call).
  */
 export function nameKeys(i: KeyItem): string[] {
   const own = [i.text, ...(i.radical && i.kind === 'radical' && i.radical.variant ? [i.radical.variant] : [])].map(keyText);
-  return [...new Set([...own, ...senses(i.meaning), ...(i.kind === 'radical' ? readingKeys(i) : [])])].filter(Boolean);
+  return [...new Set([...own, ...(i.kind === 'radical' ? readingKeys(i) : [])])].filter(Boolean);
 }
 
 /** Its best and reward keys (learning keys: jlpt-…, "ntl:jlpt-…" for Name Them All). */

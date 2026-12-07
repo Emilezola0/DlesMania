@@ -127,8 +127,8 @@ function Game({ board }: { board: KeyBoard }) {
         </p>
         <p className="text-sm text-ink-soft">
           {radical
-            ? `Les 214 clés, une par une : donne son nom (en kana ou en romaji, le sien ou celui de sa place : にんべん, くさかんむり…) ou ce qu'elle veut dire.`
-            : `Les ${total} kanjis de ces clés, un par un : donne sa lecture (en kana ou en romaji) ou ce qu'il veut dire.`}{' '}
+            ? `Les 214 clés, une par une : donne son nom, en kana ou en romaji, le sien ou celui de sa place (にんべん, くさかんむり…). Son sens en français s'affiche une fois la réponse donnée.`
+            : `Les ${total} kanjis de ces clés, un par un : donne sa lecture, en kana ou en romaji. Son sens en français s'affiche une fois la réponse donnée.`}{' '}
           Bonne réponse, il prend sa place dans le tableau pour de bon ; mauvaise, il revient un peu plus tard. Garde seulement les clés que tu veux travailler ; ta progression est gardée sur cet
           appareil.
         </p>
@@ -182,7 +182,7 @@ function Game({ board }: { board: KeyBoard }) {
         </div>
       ) : (
         <div className="mx-auto max-w-2xl space-y-3">
-          <p className="font-display text-2xl font-bold">{radical ? 'Quelle est cette clé — son nom ou son sens ?' : 'Comment se lit ce kanji — ou que veut-il dire ?'}</p>
+          <p className="font-display text-2xl font-bold">{radical ? 'Comment s’appelle cette clé ?' : 'Comment se lit ce kanji ?'}</p>
           <div ref={arena} className="page flex flex-col items-center gap-2 rounded-md p-6 text-center">
             <p key={entry.id} lang="ja" className="animate-round-in font-serif text-7xl font-bold leading-tight">
               {entry.text}
@@ -220,7 +220,7 @@ function Game({ board }: { board: KeyBoard }) {
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               disabled={state !== 'guess' || peek}
-              placeholder={peek ? 'Masque les réponses pour répondre' : radical ? 'Son nom en kana ou en romaji, ou son sens…' : 'Sa lecture en kana ou en romaji, ou son sens…'}
+              placeholder={peek ? 'Masque les réponses pour répondre' : radical ? 'Son nom, en kana ou en romaji…' : 'Sa lecture, en kana ou en romaji…'}
               autoComplete="off"
               autoCorrect="off"
               autoCapitalize="off"

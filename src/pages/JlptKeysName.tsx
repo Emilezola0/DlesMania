@@ -59,7 +59,7 @@ function Game({ board }: { board: KeyBoard }) {
   const seconds = Math.max(60, total * SECONDS_EACH);
   const [left, setLeft] = useState(seconds);
   const got = useMemo(() => new Set(found), [found]);
-  // Every way to name a square, and the squares each one names (a meaning can name several: one at a time).
+  // Every way to name a square, and the squares each one names (a name can name several, ひへん 日 and 火: one at a time).
   const index = useMemo(() => {
     const m = new Map<string, KeyItem[]>();
     for (const i of items) for (const k of nameKeys(i)) m.set(k, [...(m.get(k) ?? []), i]);
@@ -157,8 +157,8 @@ function Game({ board }: { board: KeyBoard }) {
         </p>
         <p className="text-sm text-ink-soft">
           {radical
-            ? 'Nomme le plus de clés possible : par leur nom, en kana (さんずい) ou en romaji (sanzui), le leur ou celui de leur place (にんべん, くさかんむり…), ou par leur sens (eau). Le tableau montre chaque clé : à toi de la nommer.'
-            : 'Trouve le plus de kanjis possible, clé par clé : tape le kanji lui-même (avec le clavier japonais : « mizu » → 水) ou son sens en français (eau). Un sens que partagent plusieurs kanjis les trouve un par un.'}{' '}
+            ? 'Nomme le plus de clés possible par leur nom, en kana (さんずい) ou en romaji (sanzui) : le leur ou celui de leur place (にんべん, くさかんむり…). Un nom que partagent deux clés (ひへん : 日 et 火) les trouve une par une. Le tableau montre chaque clé : à toi de la nommer.'
+            : 'Trouve le plus de kanjis possible, clé par clé : tape le kanji lui-même, avec le clavier japonais (« mizu » → 水).'}{' '}
           Chacun prend sa place dans le tableau dès qu&apos;il est trouvé.
         </p>
       </div>
@@ -175,7 +175,8 @@ function Game({ board }: { board: KeyBoard }) {
         {state === 'ready' && (
           <div className="page space-y-3 rounded-md p-6 text-center">
             <p className="text-ink-soft">
-              {total} à trouver en {clock(seconds)}. Une réponse compte dès qu&apos;elle est bien écrite (Entrée pardonne une faute de frappe).
+              {total} à trouver en {clock(seconds)}.{' '}
+              {radical ? <>Une réponse compte dès qu&apos;elle est bien écrite (Entrée pardonne une faute de frappe).</> : <>Un kanji compte dès qu&apos;il est tapé.</>}
             </p>
             {best > 0 && (
               <p className="text-sm text-ink-faint">
@@ -210,7 +211,7 @@ function Game({ board }: { board: KeyBoard }) {
               value={text}
               onChange={(e) => onType(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && text.trim() && onEnter()}
-              placeholder={radical ? 'Une clé : son nom ou son sens…' : 'Un kanji, ou son sens en français…'}
+              placeholder={radical ? 'Une clé : son nom, en kana ou en romaji…' : 'Un kanji, au clavier japonais…'}
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
