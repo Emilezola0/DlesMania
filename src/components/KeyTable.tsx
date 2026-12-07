@@ -2,7 +2,103 @@
 // Them All, src/pages/JlptKeysName.tsx): one band per family, its head square first (thick border), its squares after,
 // in the table's colours. The player keeps or takes off families, and packs the bands without starting each on a new
 // line (the owner's request). All in French, but what's learnt.
-import { GRADE_NAME, SOUNDS, inView, type BoardView, type KeyBoard, type KeyFamily, type KeyItem } from '../arcade/kanjiKeys';
+import { GRADE_NAME, PLACE, PLACES, RADICALS, SOUNDS, inView, type BoardView, type KeyBoard, type KeyFamily, type KeyItem, type Place } from '../arcade/kanjiKeys';
+
+/** A place in a kanji, drawn: a square with the part a radical takes there in grey. */
+function PlaceBox({ place, size = 40 }: { place: Place; size?: number }) {
+  const zone = 'absolute bg-ink/30';
+  const band = Math.round(size * 0.3);
+  return (
+    <span aria-hidden className="relative inline-block shrink-0 border border-ink/40 bg-card" style={{ width: size, height: size }}>
+      {place === 'hen' && <span className={zone} style={{ left: 0, top: 0, bottom: 0, width: '38%' }} />}
+      {place === 'tsukuri' && <span className={zone} style={{ right: 0, top: 0, bottom: 0, width: '38%' }} />}
+      {place === 'kanmuri' && <span className={zone} style={{ left: 0, right: 0, top: 0, height: '34%' }} />}
+      {place === 'ashi' && <span className={zone} style={{ left: 0, right: 0, bottom: 0, height: '34%' }} />}
+      {place === 'tare' && (
+        <>
+          <span className={zone} style={{ left: 0, right: 0, top: 0, height: band }} />
+          <span className={zone} style={{ left: 0, top: band, bottom: 0, width: band }} />
+        </>
+      )}
+      {place === 'nyou' && (
+        <>
+          <span className={zone} style={{ left: 0, top: 0, bottom: 0, width: band }} />
+          <span className={zone} style={{ left: band, right: 0, bottom: 0, height: band }} />
+        </>
+      )}
+      {place === 'kamae' && <span className="absolute inset-0 border-ink/30" style={{ borderWidth: band * 0.75 }} />}
+    </span>
+  );
+}
+
+/**
+ * The seven places a radical takes in a kanji and their names (the owner's request, beside the 214 radicals): drawn,
+ * with kanji built so; and, when the answers may show, the radicals that take each place, by the name they take there.
+ */
+export function KeyPlaces({ names }: { names: boolean }) {
+  return (
+    <details open className="page rounded-md p-3 text-sm">
+      <summary className="cursor-pointer font-display font-bold">Les 7 emplacements des clés</summary>
+      <p className="mt-2 text-ink-soft">
+        Dans un kanji, une clé prend souvent un autre nom selon sa place (<span lang="ja">人</span> : <span lang="ja">にんべん</span> à gauche, <span lang="ja">ひとやね</span> en haut). Ces noms
+        sont aussi de bonnes réponses ; touche une clé du tableau pour voir les siens.
+      </p>
+      <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {PLACES.map((p) => {
+          const here = RADICALS.flatMap((r) => r.places.filter((x) => x.place === p.place).map((x) => ({ r, ...x })));
+          return (
+            <li key={p.place} className="flex items-start gap-3">
+              <PlaceBox place={p.place} />
+              <div className="min-w-0 space-y-1">
+                <p>
+                  <span lang="ja" className="font-bold">
+                    {p.name}
+                  </span>{' '}
+                  <span lang="ja" className="text-ink-faint">
+                    {p.kanji}
+                  </span>{' '}
+                  · {p.fr}
+                </p>
+                <p lang="ja" className="font-serif">
+                  {p.examples.map(([rad, rest, kanji]) => (
+                    <span key={kanji} className="mr-3 inline-block whitespace-nowrap">
+                      {p.place === 'tsukuri' ? (
+                        <>
+                          {rest} + <b className="text-accent">{rad}</b>
+                        </>
+                      ) : (
+                        <>
+                          <b className="text-accent">{rad}</b> + {rest}
+                        </>
+                      )}{' '}
+                      = {kanji}
+                    </span>
+                  ))}
+                </p>
+                <details>
+                  <summary className="cursor-pointer text-xs font-semibold text-ink-faint">
+                    Les clés à cette place · {new Set(here.map((x) => x.r.number)).size}
+                  </summary>
+                  {names ? (
+                    <p className="mt-1 flex flex-wrap gap-1">
+                      {here.map((x) => (
+                        <span key={`${x.r.number}-${x.name}`} lang="ja" title={`Clé ${x.r.number} ${x.r.char} (${x.r.meaning})`} className="rounded-full border border-rule-strong px-2 py-0.5 text-xs">
+                          <span className="font-serif font-bold">{x.shape ?? x.r.char}</span> {x.name}
+                        </span>
+                      ))}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-xs text-ink-faint">Affiche les réponses pour voir leurs noms.</p>
+                  )}
+                </details>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}
 
 /** A square's card: the kanji or radical, its reading or names, what it means, and where it comes from. */
 export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void }) {
@@ -14,7 +110,7 @@ export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void 
       </span>
       <div className="min-w-0 text-left">
         <p lang="ja" className="text-lg text-ink-soft">
-          {item.reading}
+          {item.kind === 'radical' ? r.names.join('・') : item.reading}
         </p>
         <p className="font-semibold">{item.meaning}</p>
         <p className="text-sm text-ink-faint">
@@ -35,6 +131,35 @@ export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void 
             </>
           )}
         </p>
+        {/* A radical's names by place (にんべん: へん, à gauche, 亻): each a right answer too. */}
+        {item.kind === 'radical' && r.places.length > 0 && (
+          <ul className="mt-1 space-y-0.5 text-sm">
+            {r.places.map((p) => (
+              <li key={p.name} className="flex items-center gap-2">
+                {p.place && <PlaceBox place={p.place} size={16} />}
+                <span>
+                  <span lang="ja" className="font-semibold">
+                    {p.name}
+                  </span>
+                  {p.place ? (
+                    <>
+                      {' '}
+                      · <span lang="ja">{PLACE.get(p.place)!.name}</span>, {PLACE.get(p.place)!.fr}
+                      {p.shape && (
+                        <>
+                          {' '}
+                          (<span lang="ja">{p.shape}</span>)
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    ' · autre nom'
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <button type="button" onClick={() => onClose()} className="ml-auto self-start text-ink-faint hover:text-ink" aria-label="Fermer">
         ✕

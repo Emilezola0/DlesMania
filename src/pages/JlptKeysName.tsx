@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { KEYS_SOURCE, inView, keyBoard, keyText, loadView, nameKey, nameKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
-import { BoardOptions, KeyCard, KeyTable, PeekToggle } from '../components/KeyTable';
+import { BoardOptions, KeyCard, KeyPlaces, KeyTable, PeekToggle } from '../components/KeyTable';
 import { Coins } from '../components/DleCoin';
 import { clearedToday, clearReward } from '../gacha/economy';
 import { todayKey } from '../lib/date';
@@ -157,7 +157,7 @@ function Game({ board }: { board: KeyBoard }) {
         </p>
         <p className="text-sm text-ink-soft">
           {radical
-            ? 'Nomme le plus de clés possible : par leur nom, en kana (さんずい) ou en romaji (sanzui), ou par leur sens (eau). Le tableau montre chaque clé : à toi de la nommer.'
+            ? 'Nomme le plus de clés possible : par leur nom, en kana (さんずい) ou en romaji (sanzui), le leur ou celui de leur place (にんべん, くさかんむり…), ou par leur sens (eau). Le tableau montre chaque clé : à toi de la nommer.'
             : 'Trouve le plus de kanjis possible, clé par clé : tape le kanji lui-même (avec le clavier japonais : « mizu » → 水) ou son sens en français (eau). Un sens que partagent plusieurs kanjis les trouve un par un.'}{' '}
           Chacun prend sa place dans le tableau dès qu&apos;il est trouvé.
         </p>
@@ -269,6 +269,7 @@ function Game({ board }: { board: KeyBoard }) {
       </div>
 
       {/* Found ones in the table as they come; once over, the missed ones too, with a dashed red border. */}
+      {radical && <KeyPlaces names={state === 'over' || (state === 'ready' && peek)} />}
       {state === 'ready' && <PeekToggle on={peek} onChange={setPeek} note="Elles se masquent quand la partie commence." />}
       <KeyTable board={board} view={view} shown={(i) => got.has(i.id) || state === 'over' || (peek && state === 'ready')} missed={state === 'over' ? (i) => !got.has(i.id) : undefined} onLook={setLook} />
       {look && <KeyCard item={look} onClose={() => setLook(null)} />}

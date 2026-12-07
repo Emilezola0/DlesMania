@@ -6,10 +6,10 @@
 import data from '../data/jlpt-kanji-keys.json';
 import { hashString, mulberry32, shuffle } from '../lib/rng';
 import { romajiSpellings, toHiragana } from '../lib/romaji';
-import { RADICALS, type Radical } from './radicals';
+import { PLACE, PLACES, RADICALS, radicalNames, type Place, type Radical } from './radicals';
 import { afterAnswer, type LastProgress } from './toTheLast';
 
-export { RADICALS, type Radical };
+export { PLACE, PLACES, RADICALS, radicalNames, type Place, type Radical };
 
 /** A square of a board: a kanji (asked its reading or meaning) or a radical (asked its name or meaning). */
 export interface KeyItem {
@@ -17,7 +17,7 @@ export interface KeyItem {
   kind: 'kanji' | 'radical';
   /** What's shown: the kanji, or the radical. */
   text: string;
-  /** Its reading (a kanji's, in katakana for an on'yomi), or a radical's names joined with ・. */
+  /** Its reading (a kanji's, in katakana for an on'yomi), or a radical's names joined with ・ (its own, then those by place). */
   reading: string;
   meaning: string;
   /** Its family on the board: the kanji's radical; for a radical, its strokes. */
@@ -90,7 +90,7 @@ const RADICAL_ITEMS: KeyItem[] = RADICALS.map((r) => ({
   id: `radical:${r.number}`,
   kind: 'radical',
   text: r.char,
-  reading: r.names.join('・'),
+  reading: radicalNames(r).join('・'),
   meaning: r.meaning,
   family: r.strokes,
   colour: r.colour,
@@ -123,9 +123,9 @@ function senses(meaning: string): string[] {
   const parts = meaning.split(/[,;/]\s*/).map((s) => s.replace(/\(.*?\)/g, '').trim());
   return [meaning, ...parts].map(keyText).filter(Boolean);
 }
-/** Its reading or names every way they're typed: kana (either script) and romaji. */
+/** Its reading or names every way they're typed: kana (either script) and romaji; a radical's names by place too (にんべん). */
 function readingKeys(i: KeyItem): string[] {
-  const kana = i.kind === 'radical' ? i.radical!.names : [i.reading];
+  const kana = i.kind === 'radical' ? radicalNames(i.radical!) : [i.reading];
   return kana
     .flatMap((r) => [toHiragana(r), ...romajiSpellings(toHiragana(r))])
     .map(keyText)

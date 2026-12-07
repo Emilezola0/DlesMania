@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { KEYS_SOURCE, afterAnswer, afterOrdered, arrange, freshKeys, inView, keptFirst, keyBoard, keyRight, lastKey, loadKeys, loadView, saveKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
-import { BoardOptions, KeyCard, KeyTable, PeekToggle } from '../components/KeyTable';
+import { BoardOptions, KeyCard, KeyPlaces, KeyTable, PeekToggle } from '../components/KeyTable';
 import { celebrateBig, shake } from '../lib/fx';
 import { sfx } from '../lib/sfx';
 import { useProgress } from '../store/progress';
@@ -127,7 +127,7 @@ function Game({ board }: { board: KeyBoard }) {
         </p>
         <p className="text-sm text-ink-soft">
           {radical
-            ? `Les 214 clés, une par une : donne son nom (en kana ou en romaji) ou ce qu'elle veut dire.`
+            ? `Les 214 clés, une par une : donne son nom (en kana ou en romaji, le sien ou celui de sa place : にんべん, くさかんむり…) ou ce qu'elle veut dire.`
             : `Les ${total} kanjis de ces clés, un par un : donne sa lecture (en kana ou en romaji) ou ce qu'il veut dire.`}{' '}
           Bonne réponse, il prend sa place dans le tableau pour de bon ; mauvaise, il revient un peu plus tard. Garde seulement les clés que tu veux travailler ; ta progression est gardée sur cet
           appareil.
@@ -242,6 +242,7 @@ function Game({ board }: { board: KeyBoard }) {
         </div>
       )}
 
+      {radical && <KeyPlaces names={peek} />}
       <PeekToggle on={peek} onChange={setPeek} note="Pas de réponse tant qu'elles sont affichées." />
       <KeyTable board={board} view={view} shown={(i) => peek || shown(i)} current={state !== 'guess' ? entry?.id : undefined} onLook={setLook} />
       {look && <KeyCard item={look} onClose={() => setLook(null)} />}
