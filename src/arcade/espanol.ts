@@ -29,15 +29,7 @@ export interface EsDeck {
 }
 
 export const ES_SOURCE = data.source;
-/** The CEFR's levels, as the French version of the framework names them. */
-export const ES_LEVEL_NAME: Record<string, string> = {
-  A1: 'Découverte',
-  A2: 'Survie',
-  B1: 'Seuil',
-  B2: 'Avancé',
-  C1: 'Autonome',
-  C2: 'Maîtrise',
-};
+export { ES_LEVEL_NAME } from './espanolLevels';
 
 /** The PCIC's notions, each a theme deck: its twenty « nociones específicas » and its seven « nociones generales ». */
 export const ES_THEME_INFO: Record<string, { title: string; icon: string }> = {
@@ -303,24 +295,5 @@ export function esOfTheDay(date: string): EsEntry {
   return DAY_ORDER[((n % DAY_ORDER.length) + DAY_ORDER.length) % DAY_ORDER.length];
 }
 
-// ── Spoken: the browser's own Spanish voice (no file, no network) ──
-
-let voice: SpeechSynthesisVoice | null | undefined;
-const pickVoice = () => {
-  if (typeof speechSynthesis === 'undefined') return null;
-  const voices = speechSynthesis.getVoices();
-  return voices.find((v) => v.lang === 'es-ES') ?? voices.find((v) => v.lang.startsWith('es')) ?? null;
-};
-if (typeof speechSynthesis !== 'undefined') speechSynthesis.addEventListener?.('voiceschanged', () => (voice = pickVoice()));
-/** Whether this browser has a Spanish voice. */
-export const canSpeak = () => (voice ??= pickVoice()) !== null;
-/** Says it in Spanish (stopping what was being said). */
-export function speakEs(text: string) {
-  if (!canSpeak()) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = voice!.lang;
-  u.voice = voice!;
-  u.rate = 0.9;
-  speechSynthesis.speak(u);
-}
+// ── Spoken: the browser's own Spanish voice (src/lib/spanishVoice.ts) ──
+export { canSpeak, speakEs } from '../lib/spanishVoice';

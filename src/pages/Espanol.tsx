@@ -24,12 +24,13 @@ import {
   type EsEntry,
   type EsQuestion,
 } from '../arcade/espanol';
-import { streakSeconds } from '../arcade/jlpt';
+import { streakSeconds } from '../lib/streak';
 import { todayKey } from '../lib/date';
 import { celebrateBig, shake } from '../lib/fx';
 import { sfx } from '../lib/sfx';
 import { JLPT_LEARNED, REVIEW_DAY_COINS, useProgress } from '../store/progress';
 import { EsExtraRows } from '../components/EsExtras';
+import { EsGrammarCards, EsGrammarLink, EsGrammarReviewBox } from '../components/EsGrammarRows';
 
 // The « Espagnol » section (src/arcade/espanol.ts): all in French but the Spanish. Built like the Japanese one.
 
@@ -630,7 +631,7 @@ export default function Espanol() {
         </Link>
         <h1 className="text-5xl font-bold">Espagnol</h1>
         <p className="max-w-xl text-ink-soft">
-          L&apos;espagnol de l&apos;Instituto Cervantes, du niveau A1 au C2 : un mot et sa traduction parmi quatre, de plus en plus vite jusqu&apos;à la première erreur, avec une liste de révision
+          L&apos;espagnol de l&apos;Instituto Cervantes, du niveau A1 au C2 : ses mots et sa grammaire, de plus en plus vite jusqu&apos;à la première erreur, avec une liste de révision
           pour ceux qui te posent problème. 🔊 pour l&apos;entendre.
         </p>
       </div>
@@ -646,10 +647,12 @@ export default function Espanol() {
               </Link>
             </li>
           ))}
+          <EsGrammarLink />
         </ul>
       </section>
       <CustomSection />
       <ReviewList />
+      <EsGrammarReviewBox />
       <section className="space-y-3">
         <h2 className="font-display text-sm uppercase tracking-[0.25em] text-ink-faint">Thèmes · tous les niveaux</h2>
         <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -666,6 +669,7 @@ export default function Espanol() {
           </h2>
           <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
             <DeckCard deck={l.deck} glyph="📚" title="Vocabulaire" />
+            <EsGrammarCards level={l.level} />
           </ul>
         </section>
       ))}
