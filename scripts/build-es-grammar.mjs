@@ -21,8 +21,11 @@ const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 /** The PCIC's notes on a region's usage: « [Hispanoamérica] », « [El Caribe] », « [Zonas voseantes de Hispanoamérica] »… */
 const REGION = /^\[[^\]]*(Hispanoam|América|Caribe|Panamá|México|Antillas|Colombia|Ecuador|Bolivia|voseantes|Canarias)/;
 
+/** The PCIC's pages are in Windows-1252: read as Latin-1, its « … », « – » and « — » come out as control characters. */
+const CP1252 = { '\u0085': '…', '\u0091': '‘', '\u0092': '’', '\u0093': '“', '\u0094': '”', '\u0096': '–', '\u0097': '—' };
 const ent = (s) =>
   s
+    .replace(/[\u0080-\u009f]/g, (c) => CP1252[c] ?? '')
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
@@ -129,6 +132,9 @@ if (process.env.PCIC) {
 
 // ----- the points with their French (AI), into the game's data -----
 const pcic = JSON.parse(readFileSync(PCIC_JSON, 'utf8'));
+// The PCIC's own typos, corrected before the French's Spanish is checked against its examples.
+const TYPOS = { 'Qusiera ver ese abrigo.': 'Quisiera ver ese abrigo.' };
+for (const p of pcic) p.examples = p.examples.map((x) => TYPOS[x] ?? x);
 // The PCIC's chapters, in French.
 const CHAPTERS = {
   '1. El sustantivo': 'Le nom',
