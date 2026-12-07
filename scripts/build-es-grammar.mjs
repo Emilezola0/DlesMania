@@ -133,7 +133,11 @@ if (process.env.PCIC) {
 // ----- the points with their French (AI), into the game's data -----
 const pcic = JSON.parse(readFileSync(PCIC_JSON, 'utf8'));
 // The PCIC's own typos, corrected before the French's Spanish is checked against its examples.
-const TYPOS = { 'Qusiera ver ese abrigo.': 'Quisiera ver ese abrigo.' };
+const TYPOS = {
+  'Qusiera ver ese abrigo.': 'Quisiera ver ese abrigo.',
+  'Él no se acostó antes de que tú llegaras. / *El no se fue antes de gritar a alguien.':
+    'Él no se acostó antes de que tú llegaras. / *Él no se fue antes de gritar a alguien.',
+};
 for (const p of pcic) p.examples = p.examples.map((x) => TYPOS[x] ?? x);
 // The PCIC's chapters, in French.
 const CHAPTERS = {
