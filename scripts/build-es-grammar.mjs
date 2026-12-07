@@ -137,6 +137,8 @@ const TYPOS = {
   'Qusiera ver ese abrigo.': 'Quisiera ver ese abrigo.',
   'Él no se acostó antes de que tú llegaras. / *El no se fue antes de gritar a alguien.':
     'Él no se acostó antes de que tú llegaras. / *Él no se fue antes de gritar a alguien.',
+  'el bolígrafo con que / con el que escribió mi nombre / *el boligrafo, con que escribió mi nombre':
+    'el bolígrafo con que / con el que escribió mi nombre / *el bolígrafo, con que escribió mi nombre',
 };
 for (const p of pcic) p.examples = p.examples.map((x) => TYPOS[x] ?? x);
 // The PCIC's chapters, in French.
