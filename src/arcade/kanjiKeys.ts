@@ -62,6 +62,13 @@ const KANJI: KeyItem[] = (data.kanji as RawKanji[]).map(([k, r, grade, reading, 
   return { id: `kanji:${k}`, kind: 'kanji', text: k, reading, meaning, family: r, colour: radical.colour, grade, book: book || undefined, radical };
 });
 
+/** Kanji under a radical, the most common first (school year, then the book's order): examples of it, the radical itself only when it's the one. */
+export function examplesOf(r: Radical, n = 5): KeyItem[] {
+  const all = KANJI.filter((i) => i.family === r.number).sort((x, y) => (x.grade ?? 9) - (y.grade ?? 9) || (x.book ?? 9999) - (y.book ?? 9999));
+  const others = all.filter((i) => i.text !== r.char);
+  return (others.length ? others : all).slice(0, n);
+}
+
 export const GRADE_NAME: Record<number, string> = {
   1: 'Primaire 1',
   2: 'Primaire 2',

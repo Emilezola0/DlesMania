@@ -2,7 +2,7 @@
 // Them All, src/pages/JlptKeysName.tsx): one band per family, its head square first (thick border), its squares after,
 // in the table's colours. The player keeps or takes off families, and packs the bands without starting each on a new
 // line (the owner's request). All in French, but what's learnt.
-import { GRADE_NAME, PLACE, PLACES, PLACE_GROUPS, RADICALS, SOUNDS, inView, laidOut, placeKey, radicalForms, type BoardView, type KeyBoard, type KeyFamily, type KeyItem, type Place, type Radical } from '../arcade/kanjiKeys';
+import { GRADE_NAME, PLACE, examplesOf, PLACES, PLACE_GROUPS, RADICALS, SOUNDS, inView, laidOut, placeKey, radicalForms, type BoardView, type KeyBoard, type KeyFamily, type KeyItem, type Place, type Radical } from '../arcade/kanjiKeys';
 import notes from '../data/jlpt-radical-notes.json';
 
 const NOTES = notes.notes as Record<string, string>;
@@ -15,7 +15,8 @@ export function RadicalNotes({ r, onOpen, title, noteOnly }: { r: Radical; onOpe
   const note = NOTES[r.number];
   const forms = noteOnly ? [] : radicalForms(r);
   const placed = noteOnly ? [] : r.places.filter((p) => p.place);
-  if (!note && forms.length < 2 && !placed.length) return null;
+  const examples = examplesOf(r);
+  if (!note && forms.length < 2 && !placed.length && !examples.length) return null;
   return (
     <details onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && onOpen?.()} className="w-full max-w-lg text-left text-sm">
       <summary className="cursor-pointer text-center font-display text-xs font-semibold text-ink-faint hover:text-ink">{title ?? 'D’où viennent ses noms ?'}</summary>
@@ -50,6 +51,29 @@ export function RadicalNotes({ r, onOpen, title, noteOnly }: { r: Radical; onOpe
           </ul>
         )}
         {note && <p className="whitespace-pre-line text-ink-soft">{note}</p>}
+        {/* Kanji built on it, from the table (the most common first). */}
+        <div>
+          <p className="font-semibold">Exemples</p>
+          {examples.length ? (
+            <ul className="mt-1 flex flex-wrap gap-1.5">
+              {examples.map((k) => (
+                <li key={k.id} className="flex items-center gap-1.5 rounded-md border border-rule px-2 py-1">
+                  <span lang="ja" className="font-serif text-2xl font-bold leading-none">
+                    {k.text}
+                  </span>
+                  <span className="text-xs leading-tight">
+                    <span lang="ja" className="block text-ink-soft">
+                      {k.reading}
+                    </span>
+                    <span className="block text-ink-faint">{k.meaning}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-xs text-ink-faint">Aucun kanji du tableau n&apos;a cette clé.</p>
+          )}
+        </div>
         {note && <p className="text-[11px] text-ink-faint">Explication écrite par IA, à vérifier.</p>}
       </div>
     </details>
