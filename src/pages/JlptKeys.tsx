@@ -57,9 +57,11 @@ function Game({ board }: { board: KeyBoard }) {
       setTyped('');
     }
   };
-  const move = (right: boolean) => {
+  /** On to the next: the one answered leaves (right) or comes back later (wrong); `first`, a square picked on the board, is asked next. */
+  const move = (right: boolean, first?: string) => {
     window.clearTimeout(wait.current);
-    const next = view.ordered ? afterOrdered(ordered, right, kept) : afterAnswer(ordered, right, kept);
+    const after = view.ordered ? afterOrdered(ordered, right, kept) : afterAnswer(ordered, right, kept);
+    const next = first && after.left.includes(first) ? { ...after, left: [first, ...after.left.filter((id) => id !== first)] } : after;
     setProgress(next);
     saveKeys(board, next);
     setTyped('');
@@ -70,6 +72,18 @@ function Game({ board }: { board: KeyBoard }) {
       recordBest(lastKey(board), total, { won: true });
       setClearPay(payCleared(lastKey(board), total));
     }
+  };
+  /** A square not found yet, touched on the board: it's the question now (the owner's request, 9 December 2026). */
+  const ask = (i: KeyItem) => {
+    if (peek || !left.has(i.id) || (state === 'guess' && i.id === entry?.id)) return;
+    sfx.click();
+    if (state === 'guess') {
+      const p = { ...progress, left: [i.id, ...progress.left.filter((id) => id !== i.id)] };
+      setProgress(p);
+      saveKeys(board, p);
+      setTyped('');
+    } else move(state === 'right', i.id);
+    arena.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
   const submit = () => {
     if (!entry || state !== 'guess' || peek || !typed.trim()) return;
@@ -129,7 +143,7 @@ function Game({ board }: { board: KeyBoard }) {
           {radical
             ? `Les 214 clés, une par une : donne son nom, en kana ou en romaji, le sien ou celui de sa place (にんべん, くさかんむり…). Son sens en français s'affiche une fois la réponse donnée.`
             : `Les ${total} kanjis de ces clés, un par un : donne sa lecture, en kana ou en romaji. Son sens en français s'affiche une fois la réponse donnée.`}{' '}
-          Bonne réponse, il prend sa place dans le tableau pour de bon ; mauvaise, il revient un peu plus tard. Garde seulement les clés que tu veux travailler ; ta progression est gardée sur cet
+          Bonne réponse, il prend sa place dans le tableau pour de bon ; mauvaise, il revient un peu plus tard. Touche une case pas encore trouvée pour qu&apos;elle soit la question. Garde seulement les clés que tu veux travailler ; ta progression est gardée sur cet
           appareil.
         </p>
       </div>
@@ -264,7 +278,7 @@ function Game({ board }: { board: KeyBoard }) {
 
       {radical && <KeyPlaces names={peek} />}
       <PeekToggle on={peek} onChange={setPeek} note="Pas de réponse tant qu'elles sont affichées." />
-      <KeyTable board={board} view={view} shown={(i) => peek || shown(i)} current={state !== 'guess' ? entry?.id : undefined} onLook={setLook} />
+      <KeyTable board={board} view={view} shown={(i) => peek || shown(i)} current={state !== 'guess' ? entry?.id : undefined} onLook={setLook} onAsk={ask} />
       {look && <KeyCard item={look} onClose={() => setLook(null)} />}
       <p className="text-xs text-ink-faint">{KEYS_SOURCE}</p>
     </div>

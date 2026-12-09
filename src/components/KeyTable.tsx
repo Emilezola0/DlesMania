@@ -645,6 +645,7 @@ export function KeyTable({
   current,
   missed,
   onLook,
+  onAsk,
 }: {
   board: KeyBoard;
   view: BoardView;
@@ -652,6 +653,8 @@ export function KeyTable({
   current?: string;
   missed?: (i: KeyItem) => boolean;
   onLook: (i: KeyItem) => void;
+  /** To the Last: a square not found yet, touched, becomes the question. */
+  onAsk?: (i: KeyItem) => void;
 }) {
   const on = inView(view);
   const families = laidOut(board, view).families.map((f) => ({ ...f, items: f.items.filter(on) })).filter((f) => f.items.length);
@@ -699,10 +702,10 @@ export function KeyTable({
             <button
               type="button"
               key={i.id}
-              disabled={!open}
-              onClick={() => onLook(i)}
-              title={open ? `${i.text} · ${i.reading} · ${i.meaning}` : undefined}
-              className={`relative flex aspect-square min-w-0 flex-col items-center justify-center overflow-hidden rounded-[3px] border text-[#141414] transition ${here ? 'z-10 scale-125 border-2 border-[#141414] shadow-lg' : missed?.(i) ? 'border-2 border-dashed border-[#c0392b]' : 'border-black/25'} ${open ? 'animate-pop cursor-pointer hover:brightness-95' : `cursor-default ${visible ? 'opacity-45' : 'opacity-30'}`}`}
+              disabled={!open && !onAsk}
+              onClick={() => (open ? onLook(i) : onAsk?.(i))}
+              title={open ? `${i.text} · ${i.reading} · ${i.meaning}` : onAsk ? 'Répondre sur cette case' : undefined}
+              className={`relative flex aspect-square min-w-0 flex-col items-center justify-center overflow-hidden rounded-[3px] border text-[#141414] transition ${here ? 'z-10 scale-125 border-2 border-[#141414] shadow-lg' : missed?.(i) ? 'border-2 border-dashed border-[#c0392b]' : 'border-black/25'} ${open ? 'animate-pop cursor-pointer hover:brightness-95' : `${onAsk ? 'cursor-pointer hover:opacity-75' : 'cursor-default'} ${visible ? 'opacity-45' : 'opacity-30'}`}`}
               style={{ background: i.colour }}
             >
               {visible && (
