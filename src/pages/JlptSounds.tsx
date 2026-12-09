@@ -32,7 +32,8 @@ export default function JlptSounds() {
         <p className="text-sm text-ink-soft">
           La plupart des kanjis sont faits de deux parties : la clé donne le sens, l&apos;autre le son. Ces {SOUND_FAMILIES.length} familles réunissent les {total} kanjis de ton tableau qui
           partagent la même partie sonore (<span lang="ja">青</span> → <span lang="ja">晴 清 精 請 静 情</span>, tous セイ). Le son est un indice, pas une règle : il a parfois changé
-          avec le temps (<span lang="ja">寺 ジ</span>, mais <span lang="ja">待 タイ</span>).
+          avec le temps (<span lang="ja">寺 ジ</span>, mais <span lang="ja">待 タイ</span>). Quand la lecture venue du son n&apos;est pas la plus courante, elle est
+          montrée d&apos;abord et la lecture courante entre parenthèses (<span lang="ja">箸 チョ (はし)</span>).
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">

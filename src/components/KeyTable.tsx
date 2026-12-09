@@ -93,8 +93,9 @@ export function FamilyKanji({ family, here }: { family: SoundFamily; here?: stri
             </span>
             {k && (
               <span className="text-xs leading-tight">
-                <span lang="ja" className="block text-ink-soft">
-                  {k.reading}
+                <span lang="ja" className="block text-ink-soft" title={family.read?.[c] ? `Lecture venue du son de ${family.part} ; sa lecture courante : ${k.reading}` : undefined}>
+                  {family.read?.[c] ?? k.reading}
+                  {family.read?.[c] && <span className="ml-1 text-ink-faint">({k.reading})</span>}
                 </span>
                 <span className="block text-ink-faint">{k.meaning}</span>
               </span>

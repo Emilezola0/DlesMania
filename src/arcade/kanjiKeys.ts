@@ -80,8 +80,13 @@ export interface SoundFamily {
   reading: string;
   /** Its kanji in the table, the part first when it's one. */
   kanji: string[];
+  /**
+   * The kanji whose reading from the part isn't the table's (箸: チョ, the table's はし): another of its on readings
+   * (the owner's request: « même si ce n'est pas la lecture principale »).
+   */
+  read?: Record<string, string>;
 }
-export const SOUND_FAMILIES: SoundFamily[] = soundData.families;
+export const SOUND_FAMILIES = soundData.families as SoundFamily[];
 export const SOUNDS_SOURCE = 'Familles par son : la partie qui donne le son de chaque kanji, d’après l’origine des caractères du Wiktionary anglais (en.wiktionary.org, CC BY-SA 4.0).';
 const SOUND_PART = soundData.sounds as Record<string, { sound: string; via?: string }>;
 const FAMILY_BY_PART = new Map(SOUND_FAMILIES.map((f) => [f.part, f]));

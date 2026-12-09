@@ -91,14 +91,70 @@ for (const k of KANJI) {
 const byPart = new Map();
 for (const [k, s] of Object.entries(sounds)) byPart.set(s.sound, [...(byPart.get(s.sound) ?? []), k]);
 const order = new Map(KANJI.map((k, i) => [k, i]));
+
+// ── Each kanji's reading that the part gives (the owner's request, 9 December 2026: « même si ce n'est pas la lecture
+// principale »): its table reading when it's an on reading near the part's; else, among its on readings (its {{ja-readings}} on Wiktionary: goon, kan'on…, and the JLPT list's), the one
+// closest to the part's own; its table reading when none is near (the sound has drifted: 待 タイ from 寺 ジ). ──
+await fetchPages([...byPart.keys()]);
+const toKata = (s) => s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+/** Its on readings as Wiktionary gives them (« じょ<ぢよ » → ジョ), kan'on (dictionaries' usual on) first, then go'on. */
+function onReadings(text) {
+  const out = [];
+  for (const block of text.match(/\{\{ja-readings[^}]*\}\}/g) ?? [])
+    for (const field of ['kanon', 'goon', 'kanyoon', 'toon', 'soon'])
+      for (const m of block.matchAll(new RegExp(`\\|${field}=([^|}]*)`, 'g')))
+        for (const r of m[1].split(','))
+          if (r.trim()) out.push(toKata(r.trim().replace(/<.*$/, '').replace(/[^ぁ-ゖー]/g, '')));
+  return [...new Set(out.filter(Boolean))];
+}
+const jlpt = JSON.parse(fs.readFileSync(path.join(root, 'src/data/jlpt.json'), 'utf8'));
+const JLPT_ON = new Map();
+for (const L of jlpt.levels) for (const [k, r] of L.kanji ?? []) JLPT_ON.set(k, (r ?? '').split(/[・、,]/).map((x) => x.trim()).filter((x) => /^[ァ-ヶー]+$/.test(x)));
+const isKata = (r) => /^[ァ-ヶー]+$/.test(r ?? '');
+/** A kanji's on readings, the table's first, then the JLPT list's, then Wiktionary's. */
+const onsOf = (k) => [...new Set([...(isKata(READING.get(k)) ? [READING.get(k)] : []), ...(JLPT_ON.get(k) ?? []), ...onReadings(page(k))])];
+
+// How near two on readings are: the same (voicing aside); the same kind of first consonant and the same ending; the
+// same kind of consonant. Kinds: k/g; s/z/t/d (with sh, ch, ts, j); n; h/b/p/m; r; the rest (vowels, y, w).
+const unvoice = (s) => s.normalize('NFD').replace(/[゙゚]/g, '').normalize('NFC');
+const ROWS = [
+  ['K', 'カキクケコ'],
+  ['T', 'サシスセソタチツテト'],
+  ['N', 'ナニヌネノ'],
+  ['P', 'ハヒフヘホマミムメモ'],
+  ['R', 'ラリルレロ'],
+];
+const kindOf = (r) => ROWS.find(([, s]) => s.includes(unvoice(r)[0]))?.[0] ?? 'V';
+const endOf = (r) => (/[ウイクキツチン]$/.test(r) && r.length > 1 ? r.at(-1) : '');
+const near = (a, b) => (unvoice(a) === unvoice(b) ? 3 : kindOf(a) !== kindOf(b) ? 0 : endOf(a) === endOf(b) ? 2 : 1);
+
 const families = [...byPart]
   .map(([part, ks]) => {
     const kanji = [...new Set([...(READING.has(part) ? [part] : []), ...ks])].sort((a, b) => (a === part ? -1 : b === part ? 1 : order.get(a) - order.get(b)));
+    // The part's sounds: its own on readings; none (a part that's not a kanji of its own), its family's table readings.
+    const refs = onsOf(part).length ? onsOf(part) : kanji.map((k) => READING.get(k)).filter(isKata);
+    const sound = new Map();
+    for (const k of kanji) {
+      // Its table reading when it's an on reading near the part's at all (空 クウ, 待 タイ): the one learnt first.
+      if (isKata(READING.get(k)) && refs.some((x) => near(READING.get(k), x))) {
+        sound.set(k, READING.get(k));
+        continue;
+      }
+      let best = null;
+      for (const r of onsOf(k)) {
+        // Nearest the part's own first reading above all (工 コウ: 空 コウ rather than ク), then any of its readings.
+        const score = refs.some((x) => near(r, x)) ? near(r, refs[0]) * 4 + Math.max(...refs.map((x) => near(r, x))) : 0;
+        if (score && (!best || score > best.score)) best = { r, score };
+      }
+      sound.set(k, best?.r ?? READING.get(k));
+    }
     // Its sound: the one most of the family shares (the part's own on a tie).
     const count = new Map();
-    for (const k of kanji) count.set(READING.get(k), (count.get(READING.get(k)) ?? 0) + 1);
-    const reading = [...count].sort((a, b) => b[1] - a[1] || (a[0] === READING.get(part) ? -1 : 1))[0][0];
-    return { part, reading, kanji };
+    for (const k of kanji) count.set(sound.get(k), (count.get(sound.get(k)) ?? 0) + 1);
+    const reading = [...count].sort((a, b) => b[1] - a[1] || (a[0] === sound.get(part) ? -1 : 1))[0][0];
+    // The kanji whose sound reading isn't the one the table gives (空: コウ, the table's クウ).
+    const read = Object.fromEntries(kanji.filter((k) => sound.get(k) !== READING.get(k)).map((k) => [k, sound.get(k)]));
+    return { part, reading, kanji, ...(Object.keys(read).length ? { read } : {}) };
   })
   .filter((f) => f.kanji.length >= 2)
   .sort((a, b) => b.kanji.length - a.kanji.length || a.reading.localeCompare(b.reading, 'ja'));
