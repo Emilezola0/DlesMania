@@ -44,6 +44,9 @@ const EspanolName = lazy(() => import('./pages/EspanolName'));
 const EspanolLast = lazy(() => import('./pages/EspanolLast'));
 const EspanolGrammar = lazy(() => import('./pages/EspanolGrammar'));
 const EspanolPhrases = lazy(() => import('./pages/EspanolPhrases'));
+const EspanolConj = lazy(() => import('./pages/EspanolConj'));
+const EspanolConjLast = lazy(() => import('./pages/EspanolConjLast'));
+const EspanolConjName = lazy(() => import('./pages/EspanolConjName'));
 const QuickSort = lazy(() => import('./pages/QuickSort'));
 const SixDegrees = lazy(() => import('./pages/SixDegrees'));
 const Expedition = lazy(() => import('./pages/Expedition'));
@@ -104,6 +107,9 @@ export default function App() {
         <Route path="espagnol/grammaire" element={<EspanolGrammar />} />
         <Route path="espagnol/grammaire/:level" element={<EspanolGrammar />} />
         <Route path="espagnol/trous/:level" element={<EspanolGrammar mode="fill" />} />
+        <Route path="espagnol/conjugaison" element={<EspanolConj />} />
+        <Route path="espagnol/conjugaison/dernier/:board" element={<EspanolConjLast />} />
+        <Route path="espagnol/conjugaison/nomme/:board" element={<EspanolConjName />} />
         <Route path="espagnol/phrases" element={<EspanolPhrases />} />
         <Route path="espagnol/phrases/:level" element={<EspanolPhrases />} />
         <Route path="espagnol/:deck" element={<Espanol />} />

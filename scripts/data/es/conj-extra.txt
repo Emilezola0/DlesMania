@@ -1,0 +1,42 @@
+# The conjugation table's verbs that the PCIC's word list gives only inside an expression (« deber dinero ») or that
+# its grammar (9. El verbo) gives as an example (« vestir, dormir, leer, tocar »), at that level
+# (scripts/build-es-conj.mjs). The French is written by AI: check it.
+#   verb = level = French
+dedicarse = A1 = se consacrer à, travailler dans
+cambiarse = A2 = se changer ; changer de (maison…)
+conectarse = B1 = se connecter
+tender = B1 = étendre, tendre
+hacerse = B1 = se faire ; devenir
+darse = B1 = se donner ; se mettre (une crème)
+echarse = B1 = se mettre (des gouttes) ; s'allonger
+deber = B1 = devoir
+depender = B1 = dépendre
+acordarse = B1 = se souvenir
+dormir = B1 = dormir
+exprimir = B2 = presser (un citron)
+rallar = B2 = râper
+trocear = B2 = couper en morceaux
+dorar = B2 = dorer, faire dorer
+suscribirse = B2 = s'abonner
+amueblar = B2 = meubler
+reponer = B2 = remettre ; reprendre (des forces)
+torcerse = B2 = se tordre (la cheville)
+chocar = B2 = heurter, percuter
+basarse = B2 = se fonder sur
+pertenecer = B2 = appartenir
+secuestrar = B2 = enlever, kidnapper
+asesinar = B2 = assassiner
+atentar = B2 = commettre un attentat, porter atteinte
+talar = B2 = abattre (un arbre)
+deshojar = B2 = effeuiller
+exponerse = B2 = s'exposer
+protegerse = B2 = se protéger
+consistir = B2 = consister
+componerse = B2 = se composer
+caracterizarse = B2 = se caractériser
+preocuparse = B2 = s'inquiéter
+creerse = B2 = se croire ; croire (une histoire)
+surtir = C1 = produire (un effet) ; approvisionner
+descansar = C1 = se reposer
+perdonar = C2 = pardonner
+convencer = C2 = convaincre
