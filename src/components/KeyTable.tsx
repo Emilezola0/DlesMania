@@ -2,7 +2,59 @@
 // Them All, src/pages/JlptKeysName.tsx): one band per family, its head square first (thick border), its squares after,
 // in the table's colours. The player keeps or takes off families, and packs the bands without starting each on a new
 // line (the owner's request). All in French, but what's learnt.
-import { GRADE_NAME, PLACE, PLACES, RADICALS, SOUNDS, inView, type BoardView, type KeyBoard, type KeyFamily, type KeyItem, type Place } from '../arcade/kanjiKeys';
+import { GRADE_NAME, PLACE, PLACES, PLACE_GROUPS, RADICALS, SOUNDS, inView, laidOut, placeKey, radicalForms, type BoardView, type KeyBoard, type KeyFamily, type KeyItem, type Place, type Radical } from '../arcade/kanjiKeys';
+import notes from '../data/jlpt-radical-notes.json';
+
+const NOTES = notes.notes as Record<string, string>;
+
+/**
+ * Where a radical's names come from and what it means where it sits (the owner's request, 9 December 2026): folded,
+ * under it once answered, and on its card. Its shapes and places from the data; the explanation written by AI.
+ */
+export function RadicalNotes({ r, onOpen, title, noteOnly }: { r: Radical; onOpen?: () => void; title?: string; /** On a radical's card, which shows its shapes and places already. */ noteOnly?: boolean }) {
+  const note = NOTES[r.number];
+  const forms = noteOnly ? [] : radicalForms(r);
+  const placed = noteOnly ? [] : r.places.filter((p) => p.place);
+  if (!note && forms.length < 2 && !placed.length) return null;
+  return (
+    <details onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && onOpen?.()} className="w-full max-w-lg text-left text-sm">
+      <summary className="cursor-pointer text-center font-display text-xs font-semibold text-ink-faint hover:text-ink">{title ?? 'D’où viennent ses noms ?'}</summary>
+      <div className="mt-2 space-y-2 rounded-md border border-rule p-3">
+        {forms.length > 1 && (
+          <p>
+            <span className="font-semibold">Ses formes</span> ·{' '}
+            <span lang="ja" className="font-serif text-lg">
+              {forms.join(' ')}
+            </span>
+          </p>
+        )}
+        {placed.length > 0 && (
+          <ul className="space-y-0.5">
+            {placed.map((p) => (
+              <li key={p.name} className="flex items-center gap-2">
+                <PlaceBox place={p.place as Place} size={16} />
+                <span>
+                  <span lang="ja" className="font-semibold">
+                    {p.name}
+                  </span>{' '}
+                  · {PLACE.get(p.place as Place)!.fr}
+                  {p.shape && (
+                    <>
+                      {' '}
+                      (<span lang="ja">{p.shape}</span>)
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {note && <p className="whitespace-pre-line text-ink-soft">{note}</p>}
+        {note && <p className="text-[11px] text-ink-faint">Explication écrite par IA, à vérifier.</p>}
+      </div>
+    </details>
+  );
+}
 
 /** A place in a kanji, drawn: a square with the part a radical takes there in grey. */
 function PlaceBox({ place, size = 40 }: { place: Place; size?: number }) {
@@ -31,6 +83,11 @@ function PlaceBox({ place, size = 40 }: { place: Place; size?: number }) {
   );
 }
 
+const PLACE_COUNT = (() => {
+  const n = RADICALS.map((r) => new Set(r.places.map((p) => p.place).filter(Boolean)).size);
+  return { placed: n.filter((x) => x > 0).length, twice: n.reduce((a, x) => a + Math.max(0, x - 1), 0) };
+})();
+
 /**
  * The seven places a radical takes in a kanji and their names (the owner's request, beside the 214 radicals): drawn,
  * with kanji built so; and, when the answers may show, the radicals that take each place, by the name they take there.
@@ -42,6 +99,11 @@ export function KeyPlaces({ names }: { names: boolean }) {
       <p className="mt-2 text-ink-soft">
         Dans un kanji, une clé prend souvent un autre nom selon sa place (<span lang="ja">人</span> : <span lang="ja">にんべん</span> à gauche, <span lang="ja">ひとやね</span> en haut). Ces noms
         sont aussi de bonnes réponses ; touche une clé du tableau pour voir les siens.
+      </p>
+      <p className="mt-1 text-xs text-ink-faint">
+        {PLACE_COUNT.placed} des 214 clés ont un nom propre à une place, et {PLACE_COUNT.twice} en ont à deux places (<span lang="ja">人</span> à gauche et en haut,{' '}
+        <span lang="ja">山</span>…) : d&apos;où {PLACE_COUNT.placed + PLACE_COUNT.twice} ci-dessous. Les {214 - PLACE_COUNT.placed} autres gardent le même nom où qu&apos;elles soient (
+        <span lang="ja">一 いち</span>, <span lang="ja">力 ちから</span>…).
       </p>
       <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {PLACES.map((p) => {
@@ -104,11 +166,11 @@ export function KeyPlaces({ names }: { names: boolean }) {
 export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void }) {
   const r = item.radical!;
   return (
-    <div className="page mx-auto flex max-w-md items-center gap-4 rounded-md p-4">
+    <div className="page mx-auto flex max-w-lg items-start gap-4 rounded-md p-4">
       <span lang="ja" className="grid size-16 shrink-0 place-items-center rounded border border-black/25 font-serif text-4xl font-bold text-[#141414]" style={{ background: item.colour }}>
         {item.text}
       </span>
-      <div className="min-w-0 text-left">
+      <div className="min-w-0 flex-1 space-y-1 text-left">
         <p lang="ja" className="text-lg text-ink-soft">
           {item.kind === 'radical' ? r.names.join('・') : item.reading}
         </p>
@@ -122,10 +184,10 @@ export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void 
           ) : (
             <>
               Clé {r.number} · {r.strokes} trait{r.strokes > 1 ? 's' : ''}
-              {r.variant && (
+              {radicalForms(r).length > 1 && (
                 <>
                   {' '}
-                  · aussi <span lang="ja">{r.variant}</span>
+                  · aussi <span lang="ja">{radicalForms(r).slice(1).join(' ')}</span>
                 </>
               )}
             </>
@@ -160,6 +222,7 @@ export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void 
             ))}
           </ul>
         )}
+        <RadicalNotes r={r} noteOnly={item.kind === 'radical'} title={item.kind === 'kanji' ? `La clé ${r.char} : d’où viennent ses noms ?` : undefined} />
       </div>
       <button type="button" onClick={() => onClose()} className="ml-auto self-start text-ink-faint hover:text-ink" aria-label="Fermer">
         ✕
@@ -186,6 +249,7 @@ export function BoardOptions({
   const off = new Set(view.off);
   const kept = board.families.filter((f) => !off.has(f.id));
   const soundsOff = new Set(board.kind === 'kanji' ? (view.soundsOff ?? []) : []);
+  const placesOff = new Set(board.kind === 'radical' ? (view.placesOff ?? []) : []);
   const toggle = (f: KeyFamily) =>
     onChange({
       ...view,
@@ -195,7 +259,8 @@ export function BoardOptions({
     <details className="page rounded-md p-3 text-sm">
       <summary className="cursor-pointer font-display font-bold">
         {board.kind === 'kanji' ? 'Clés' : 'Groupes'} gardées : {kept.length} / {board.families.length}
-        {soundsOff.size > 0 && ` · sons : ${SOUNDS.length - soundsOff.size} / ${SOUNDS.length}`} · {board.items.filter(inView(view)).length} cases
+        {soundsOff.size > 0 && ` · sons : ${SOUNDS.length - soundsOff.size} / ${SOUNDS.length}`}
+        {placesOff.size > 0 && ` · emplacements : ${PLACE_GROUPS.length - placesOff.size} / ${PLACE_GROUPS.length}`} · {board.items.filter(inView(view)).length} cases
       </summary>
       <div className="mt-3 space-y-3">
         <label className="flex items-center gap-2">
@@ -208,10 +273,41 @@ export function BoardOptions({
             Dans l&apos;ordre
           </label>
         )}
+        {board.kind === 'radical' && (
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={!!view.byPlace} onChange={(e) => onChange({ ...view, byPlace: e.target.checked })} />
+            Ranger les clés par emplacement (へん, つくり…) plutôt que par traits
+          </label>
+        )}
         {locked ? (
           <p className="text-ink-faint">Les clés se choisissent avant de commencer.</p>
         ) : (
           <>
+            {/* The radicals by the place they take, each place kept or taken off (the owner's request). */}
+            {board.kind === 'radical' && (
+              <details open={!!view.byPlace}>
+                <summary className="cursor-pointer text-xs font-semibold text-ink-faint">Par emplacement (le petit chiffre : combien de clés)</summary>
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {PLACE_GROUPS.map((g) => {
+                    const on = !placesOff.has(g.key);
+                    const n = board.items.filter((i) => placeKey(i.radical!) === g.key).length;
+                    return (
+                      <button
+                        key={g.key}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => onChange({ ...view, placesOff: on ? [...placesOff, g.key] : [...placesOff].filter((x) => x !== g.key) })}
+                        title={`${on ? 'Enlever' : 'Garder'} : ${g.label}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full border-2 px-2 py-0.5 text-xs font-bold ${on ? 'border-ink bg-ink text-paper' : 'border-rule-strong opacity-60'}`}
+                      >
+                        {g.key !== 'none' && <PlaceBox place={g.key as Place} size={12} />}
+                        <span lang="ja">{g.key === 'none' ? 'sans place' : g.sub}</span> <span className="font-normal opacity-70">{n}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </details>
+            )}
             {/* The kanji board: its kanji by their sound, each sound kept or taken off (the owner's request), with its count. */}
             {board.kind === 'kanji' && (
               <details className="space-y-1">
@@ -404,7 +500,7 @@ export function KeyTable({
   onLook: (i: KeyItem) => void;
 }) {
   const on = inView(view);
-  const families = board.families.map((f) => ({ ...f, items: f.items.filter(on) })).filter((f) => f.items.length);
+  const families = laidOut(board, view).families.map((f) => ({ ...f, items: f.items.filter(on) })).filter((f) => f.items.length);
   if (!families.length) return <p className="text-center text-sm text-ink-faint">Aucune clé gardée : choisis-en au moins une.</p>;
   return (
     <div className="grid gap-[3px]" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(46px, 1fr))' }}>
@@ -432,8 +528,12 @@ export function KeyTable({
             </>
           ) : (
             <>
-              <span className="font-serif text-xl font-bold leading-none">{f.head}</span>
-              <span className="text-[8px] leading-none">trait{f.head === '1' ? '' : 's'}</span>
+              <span lang="ja" className="font-serif text-xl font-bold leading-none">
+                {f.head}
+              </span>
+              <span lang="ja" className="max-w-full truncate px-0.5 text-[8px] leading-none">
+                {f.sub}
+              </span>
             </>
           )}
         </div>,
@@ -454,6 +554,12 @@ export function KeyTable({
               {visible && (
                 <span lang="ja" className="font-serif text-xl font-bold leading-none sm:text-2xl">
                   {i.text}
+                </span>
+              )}
+              {/* A radical's other shapes (氵 氺 for 水), small in the corner. */}
+              {visible && i.kind === 'radical' && radicalForms(i.radical!).length > 1 && (
+                <span lang="ja" className="absolute right-0.5 top-0 font-serif text-[9px] font-bold leading-tight opacity-80">
+                  {radicalForms(i.radical!).slice(1).join('')}
                 </span>
               )}
               {open && (

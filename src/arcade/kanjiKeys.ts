@@ -6,10 +6,10 @@
 import data from '../data/jlpt-kanji-keys.json';
 import { hashString, mulberry32, shuffle } from '../lib/rng';
 import { romajiSpellings, toHiragana } from '../lib/romaji';
-import { PLACE, PLACES, RADICALS, radicalNames, type Place, type Radical } from './radicals';
+import { PLACE, PLACES, RADICALS, mainPlace, radicalForms, radicalNames, type Place, type Radical } from './radicals';
 import { afterAnswer, type LastProgress } from './toTheLast';
 
-export { PLACE, PLACES, RADICALS, radicalNames, type Place, type Radical };
+export { PLACE, PLACES, RADICALS, mainPlace, radicalForms, radicalNames, type Place, type Radical };
 
 /** A square of a board: a kanji (asked its reading) or a radical (asked its name). */
 export interface KeyItem {
@@ -36,6 +36,8 @@ export interface KeyFamily {
   head: string;
   headVariant?: string;
   label: string;
+  /** Under the head square (« traits », « へん »). */
+  sub?: string;
   /** The kanji board: the radical's strokes, to pick radicals by group. */
   group?: number;
   colour: string;
@@ -105,6 +107,7 @@ const RADICAL_BOARD: KeyBoard = {
     id: n,
     head: String(n),
     label: n === 1 ? '1 trait' : `${n} traits`,
+    sub: n === 1 ? 'trait' : 'traits',
     colour: '#3a3a3a',
     items: RADICAL_ITEMS.filter((i) => i.family === n),
   })),
@@ -138,7 +141,7 @@ export function keyRight(i: KeyItem, typed: string): boolean {
  * once, so it doesn't count); a radical by its names or its shape. Never by the meaning (the owner's call).
  */
 export function nameKeys(i: KeyItem): string[] {
-  const own = [i.text, ...(i.radical && i.kind === 'radical' && i.radical.variant ? [i.radical.variant] : [])].map(keyText);
+  const own = (i.kind === 'radical' ? radicalForms(i.radical!) : [i.text]).map(keyText);
   return [...new Set([...own, ...(i.kind === 'radical' ? readingKeys(i) : [])])].filter(Boolean);
 }
 
@@ -157,7 +160,19 @@ export interface BoardView {
   ordered?: boolean;
   /** The kanji board: sounds taken off (a reading in hiragana), their kanji off the board (the owner's request). */
   soundsOff?: string[];
+  /** The radicals: laid out by the place they take (their first name by place), not by strokes (the owner's request, 9 December 2026). */
+  byPlace?: boolean;
+  /** The radicals: places taken off ('none': the radicals with no name by place). */
+  placesOff?: string[];
 }
+
+/** A radical's place on the board laid out by place: its first name by place's, or 'none'. */
+export const placeKey = (r: Radical) => mainPlace(r) || 'none';
+/** The radicals' board's bands by place: the seven places, then those with no name by place. */
+export const PLACE_GROUPS: { key: string; head: string; sub: string; label: string }[] = [
+  ...PLACES.map((p) => ({ key: p.place as string, head: p.kanji, sub: p.name, label: `${p.name} · ${p.fr}` })),
+  { key: 'none', head: '—', sub: 'sans place', label: 'Sans nom de place : le même nom partout' },
+];
 
 /** A kanji's sound: its reading in hiragana (イチ and いち the same). */
 export const soundOf = (i: KeyItem) => toHiragana(i.reading);
@@ -179,13 +194,36 @@ export const SOUNDS: { sound: string; label: string; count: number }[] = (() => 
 export function inView(v: BoardView): (i: KeyItem) => boolean {
   const off = new Set(v.off);
   const soundsOff = new Set(v.soundsOff ?? []);
-  return (i) => !off.has(i.family) && (i.kind !== 'kanji' || !soundsOff.has(soundOf(i)));
+  const placesOff = new Set(v.placesOff ?? []);
+  return (i) => !off.has(i.family) && (i.kind !== 'kanji' || !soundsOff.has(soundOf(i))) && (i.kind !== 'radical' || !placesOff.has(placeKey(i.radical!)));
+}
+
+/** The board as laid out: the radicals by place when the player asks, by strokes otherwise. */
+export function laidOut(b: KeyBoard, v: BoardView): KeyBoard {
+  if (b.kind !== 'radical' || !v.byPlace) return b;
+  const families: KeyFamily[] = PLACE_GROUPS.map((g, n) => ({
+    id: 100 + n,
+    head: g.head,
+    sub: g.sub,
+    label: g.label,
+    colour: '#3a3a3a',
+    items: b.items.filter((i) => placeKey(i.radical!) === g.key),
+  }));
+  return { ...b, families, items: families.flatMap((f) => f.items) };
 }
 const viewKey = (b: KeyBoard) => `omnidle-jlpt-keys-view:${b.id}`;
 export function loadView(b: KeyBoard): BoardView {
   try {
     const v = JSON.parse(localStorage.getItem(viewKey(b)) ?? 'null') as BoardView | null;
-    if (v && Array.isArray(v.off)) return { off: v.off.filter((n) => b.families.some((f) => f.id === n)), packed: !!v.packed, ordered: !!v.ordered, soundsOff: Array.isArray(v.soundsOff) ? v.soundsOff : [] };
+    if (v && Array.isArray(v.off))
+      return {
+        off: v.off.filter((n) => b.families.some((f) => f.id === n)),
+        packed: !!v.packed,
+        ordered: !!v.ordered,
+        soundsOff: Array.isArray(v.soundsOff) ? v.soundsOff : [],
+        byPlace: !!v.byPlace,
+        placesOff: Array.isArray(v.placesOff) ? v.placesOff : [],
+      };
   } catch {
     // The whole board.
   }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { KEYS_SOURCE, afterAnswer, afterOrdered, arrange, freshKeys, inView, keptFirst, keyBoard, keyRight, lastKey, loadKeys, loadView, saveKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
-import { BoardOptions, KeyCard, KeyPlaces, KeyTable, PeekToggle } from '../components/KeyTable';
+import { KEYS_SOURCE, afterAnswer, afterOrdered, arrange, freshKeys, inView, keptFirst, keyBoard, keyRight, laidOut, lastKey, loadKeys, loadView, radicalForms, saveKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
+import { BoardOptions, KeyCard, KeyPlaces, KeyTable, PeekToggle, RadicalNotes } from '../components/KeyTable';
 import { celebrateBig, shake } from '../lib/fx';
 import { sfx } from '../lib/sfx';
 import { useProgress } from '../store/progress';
@@ -49,8 +49,8 @@ function Game({ board }: { board: KeyBoard }) {
     setView(v);
     saveView(board, v);
     // In order or at random: what's left is laid out again.
-    if (!!v.ordered !== !!view.ordered) {
-      const p = { ...progress, left: arrange(board, progress.left, !!v.ordered) };
+    if (!!v.ordered !== !!view.ordered || (v.ordered && !!v.byPlace !== !!view.byPlace)) {
+      const p = { ...progress, left: arrange(laidOut(board, v), progress.left, !!v.ordered) };
       setProgress(p);
       saveKeys(board, p);
       setState('guess');
@@ -87,7 +87,7 @@ function Game({ board }: { board: KeyBoard }) {
     if (ask && !window.confirm(`Remettre tout le tableau à zéro ? Les ${total - progress.left.length} cases trouvées et les compteurs repartent de zéro.`)) return;
     sfx.click();
     const fresh = freshKeys(board);
-    const p = { ...fresh, left: arrange(board, fresh.left, !!view.ordered) };
+    const p = { ...fresh, left: arrange(laidOut(board, view), fresh.left, !!view.ordered) };
     setProgress(p);
     saveKeys(board, p);
     setState('guess');
@@ -100,7 +100,7 @@ function Game({ board }: { board: KeyBoard }) {
     const back = board.items.filter((i) => kept(i.id) && !left.has(i.id)).map((i) => i.id);
     if (!back.length || !window.confirm(`Remettre à zéro les ${back.length} cases trouvées dans les clés gardées ? Les autres clés gardent leur progression.`)) return;
     sfx.click();
-    const p = { ...progress, left: arrange(board, [...progress.left, ...back], !!view.ordered) };
+    const p = { ...progress, left: arrange(laidOut(board, view), [...progress.left, ...back], !!view.ordered) };
     setProgress(p);
     saveKeys(board, p);
     setState('guess');
@@ -186,6 +186,15 @@ function Game({ board }: { board: KeyBoard }) {
           <div ref={arena} className="page flex flex-col items-center gap-2 rounded-md p-6 text-center">
             <p key={entry.id} lang="ja" className="animate-round-in font-serif text-7xl font-bold leading-tight">
               {entry.text}
+              {/* Every shape of the radical, in the one question (水 氵 氺). */}
+              {entry.kind === 'radical' &&
+                radicalForms(entry.radical!)
+                  .slice(1)
+                  .map((f) => (
+                    <span key={f} className="ml-4 text-5xl text-ink-soft">
+                      {f}
+                    </span>
+                  ))}
             </p>
             {/* Once answered: the reading under it, and what it means. */}
             {state !== 'guess' && (
@@ -205,6 +214,15 @@ function Game({ board }: { board: KeyBoard }) {
               </>
             )}
             {state === 'right' && <p className="animate-pop font-display text-sm font-bold text-hit">✓ Dans le tableau</p>}
+            {/* Where its names come from, folded: opening it keeps the question up until Enter. */}
+            {state !== 'guess' && (
+              <RadicalNotes
+                key={entry.id}
+                r={entry.radical!}
+                title={entry.kind === 'kanji' ? `La clé ${entry.radical!.char} : d’où viennent ses noms ?` : undefined}
+                onOpen={() => window.clearTimeout(wait.current)}
+              />
+            )}
           </div>
           <form
             onSubmit={(e) => {

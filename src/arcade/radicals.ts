@@ -35,6 +35,12 @@ export const RADICALS: Radical[] = (data.radicals as RawRadical[]).map(([number,
 /** All of a radical's names: its own, then those it takes by place (ひと, にんべん, ひとやね…). Each is a right answer. */
 export const radicalNames = (r: Radical): string[] => [...new Set([...r.names, ...r.places.map((p) => p.name)])];
 
+/** Every shape a radical takes (人 亻; 水 氵 氺; 攴 攵), its own first. */
+export const radicalForms = (r: Radical): string[] => [...new Set([r.char, ...r.variant.split(/s+/), ...r.places.map((p) => p.shape ?? '')].filter(Boolean))];
+
+/** The place a radical's first name by place says (人: へん, for にんべん); '' when none does. */
+export const mainPlace = (r: Radical): Place | '' => r.places.find((p) => p.place)?.place ?? '';
+
 /** The seven places, in French: where each sits, its name in Japanese and kanji built so: [the radical, the rest, the kanji], each kanji under that radical in the table. */
 export const PLACES: { place: Place; name: string; kanji: string; fr: string; examples: [string, string, string][] }[] = [
   { place: 'hen', name: 'へん', kanji: '偏', fr: 'à gauche', examples: [['亻', '木', '休'], ['氵', '毎', '海'], ['言', '舌', '話']] },
