@@ -217,7 +217,7 @@ function Game({ board }: { board: KeyBoard }) {
             {/* Where its names come from, folded: opening it keeps the question up until Enter. */}
             {state !== 'guess' && (
               <RadicalNotes
-                key={entry.id}
+                key={`notes:${entry.id}`}
                 r={entry.radical!}
                 title={entry.kind === 'kanji' ? `La clé ${entry.radical!.char} : d’où viennent ses noms ?` : undefined}
                 onOpen={() => window.clearTimeout(wait.current)}
