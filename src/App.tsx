@@ -38,6 +38,7 @@ const JlptElementsName = lazy(() => import('./pages/JlptElementsName'));
 const JlptPhrases = lazy(() => import('./pages/JlptPhrases'));
 const JlptKeys = lazy(() => import('./pages/JlptKeys'));
 const JlptKeysName = lazy(() => import('./pages/JlptKeysName'));
+const JlptSounds = lazy(() => import('./pages/JlptSounds'));
 const Espanol = lazy(() => import('./pages/Espanol'));
 const EspanolName = lazy(() => import('./pages/EspanolName'));
 const EspanolLast = lazy(() => import('./pages/EspanolLast'));
@@ -91,6 +92,7 @@ export default function App() {
         <Route path="jlpt-phrases/:theme" element={<JlptPhrases />} />
         <Route path="jlpt-keys/:board" element={<JlptKeys />} />
         <Route path="jlpt-keys/:board/name" element={<JlptKeysName />} />
+        <Route path="jlpt-sounds" element={<JlptSounds />} />
         <Route path="jlpt/:deck" element={<Jlpt />} />
         <Route path="jlpt/list/:level" element={<Jlpt />} />
         <Route path="jlpt/books/:id" element={<JlptBook />} />

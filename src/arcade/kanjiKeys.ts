@@ -4,6 +4,7 @@
 // Them All, like the periodic table (src/arcade/elements.ts). Data: src/data/jlpt-kanji-keys.json and src/data/jlpt-radicals.json (KANJIDIC2 / JMdict).
 // All in French, like the periodic table: only what's learnt is Japanese.
 import data from '../data/jlpt-kanji-keys.json';
+import soundData from '../data/jlpt-kanji-sounds.json';
 import { hashString, mulberry32, shuffle } from '../lib/rng';
 import { romajiSpellings, toHiragana } from '../lib/romaji';
 import { PLACE, PLACES, RADICALS, mainPlace, radicalForms, radicalNames, type Place, type Radical } from './radicals';
@@ -68,6 +69,34 @@ export function examplesOf(r: Radical, n = 5): KeyItem[] {
   const others = all.filter((i) => i.text !== r.char);
   return (others.length ? others : all).slice(0, n);
 }
+
+// ----- the sound families (9 December 2026, the owner's request and permission): the part of a kanji that gives its
+// sound (晴: 青, セイ), from Wiktionary's glyph origins (src/data/jlpt-kanji-sounds.json, scripts/build-kanji-sounds.mjs) -----
+
+export interface SoundFamily {
+  /** The part that gives the sound (青). */
+  part: string;
+  /** The sound most of the family shares (セイ). */
+  reading: string;
+  /** Its kanji in the table, the part first when it's one. */
+  kanji: string[];
+}
+export const SOUND_FAMILIES: SoundFamily[] = soundData.families;
+export const SOUNDS_SOURCE = 'Familles par son : la partie qui donne le son de chaque kanji, d’après l’origine des caractères du Wiktionary anglais (en.wiktionary.org, CC BY-SA 4.0).';
+const SOUND_PART = soundData.sounds as Record<string, { sound: string; via?: string }>;
+const FAMILY_BY_PART = new Map(SOUND_FAMILIES.map((f) => [f.part, f]));
+/** The kanji by their text (its reading and meaning, for the families). */
+export const KANJI_BY_TEXT = new Map(KANJI.map((i) => [i.text, i]));
+/** The family whose sound a kanji takes (晴 → 青's); its old form when that's where the part was found (静 ← 靜). */
+export function soundFamilyOf(kanji: string): { family: SoundFamily; via?: string } | null {
+  const s = SOUND_PART[kanji];
+  const family = s && FAMILY_BY_PART.get(s.sound);
+  return family ? { family, ...(s.via ? { via: s.via } : {}) } : null;
+}
+/** The family a kanji gives its sound to (青 → 晴, 清…). */
+export const familyOfPart = (kanji: string) => FAMILY_BY_PART.get(kanji) ?? null;
+/** Its band on the board laid out by sound: the family it heads, or else the one whose sound it takes; 'none' otherwise. */
+export const soundBand = (kanji: string) => (FAMILY_BY_PART.has(kanji) ? kanji : (soundFamilyOf(kanji)?.family.part ?? 'none'));
 
 export const GRADE_NAME: Record<number, string> = {
   1: 'Primaire 1',
@@ -167,6 +196,10 @@ export interface BoardView {
   ordered?: boolean;
   /** The kanji board: sounds taken off (a reading in hiragana), their kanji off the board (the owner's request). */
   soundsOff?: string[];
+  /** The kanji board: laid out by sound family (the owner's request, 9 December 2026). */
+  bySound?: boolean;
+  /** The kanji board: sound families taken off (their part; 'none': the kanji in no family). */
+  familiesOff?: string[];
   /** The radicals: laid out by the place they take (their first name by place), not by strokes (the owner's request, 9 December 2026). */
   byPlace?: boolean;
   /** The radicals: places taken off ('none': the radicals with no name by place). */
@@ -202,11 +235,30 @@ export function inView(v: BoardView): (i: KeyItem) => boolean {
   const off = new Set(v.off);
   const soundsOff = new Set(v.soundsOff ?? []);
   const placesOff = new Set(v.placesOff ?? []);
-  return (i) => !off.has(i.family) && (i.kind !== 'kanji' || !soundsOff.has(soundOf(i))) && (i.kind !== 'radical' || !placesOff.has(placeKey(i.radical!)));
+  const familiesOff = new Set(v.familiesOff ?? []);
+  return (i) =>
+    !off.has(i.family) &&
+    (i.kind !== 'kanji' || (!soundsOff.has(soundOf(i)) && !familiesOff.has(soundBand(i.text)))) &&
+    (i.kind !== 'radical' || !placesOff.has(placeKey(i.radical!)));
 }
 
 /** The board as laid out: the radicals by place when the player asks, by strokes otherwise. */
 export function laidOut(b: KeyBoard, v: BoardView): KeyBoard {
+  if (b.kind === 'kanji' && v.bySound) {
+    // One band per sound family, the biggest first, its part at the head; the kanji in none, last.
+    const bands = new Map<string, KeyItem[]>();
+    for (const i of b.items) bands.set(soundBand(i.text), [...(bands.get(soundBand(i.text)) ?? []), i]);
+    const heads = SOUND_FAMILIES.filter((f) => bands.has(f.part)).map((f) => f.part);
+    const families: KeyFamily[] = [...heads, ...(bands.has('none') ? ['none'] : [])].map((part, n) => ({
+      id: 1000 + n,
+      head: part === 'none' ? '—' : part,
+      headVariant: part === 'none' ? 'sans famille' : FAMILY_BY_PART.get(part)!.reading,
+      label: part === 'none' ? 'Sans famille par son' : `Le son de ${part} : ${FAMILY_BY_PART.get(part)!.reading}`,
+      colour: '#e8e8e8',
+      items: [...bands.get(part)!].sort((x, y) => (x.text === part ? -1 : y.text === part ? 1 : 0)),
+    }));
+    return { ...b, families, items: families.flatMap((f) => f.items) };
+  }
   if (b.kind !== 'radical' || !v.byPlace) return b;
   const families: KeyFamily[] = PLACE_GROUPS.map((g, n) => ({
     id: 100 + n,
@@ -229,6 +281,8 @@ export function loadView(b: KeyBoard): BoardView {
         ordered: !!v.ordered,
         soundsOff: Array.isArray(v.soundsOff) ? v.soundsOff : [],
         byPlace: !!v.byPlace,
+        bySound: !!v.bySound,
+        familiesOff: Array.isArray(v.familiesOff) ? v.familiesOff : [],
         placesOff: Array.isArray(v.placesOff) ? v.placesOff : [],
       };
   } catch {

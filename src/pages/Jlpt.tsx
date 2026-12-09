@@ -1199,6 +1199,12 @@ function ToTheLastRow() {
                       </Link>
                     </li>
                   ))}
+                  {/* The kanji by the part that gives their sound (src/pages/JlptSounds.tsx). */}
+                  <li>
+                    <Link to="/jlpt-sounds" className="btn-paper inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-display font-bold">
+                      <span lang="ja">音</span> Familles par son
+                    </Link>
+                  </li>
                 </ul>
               </td>
             </tr>

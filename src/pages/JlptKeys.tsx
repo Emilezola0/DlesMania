@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { KEYS_SOURCE, afterAnswer, afterOrdered, arrange, freshKeys, inView, keptFirst, keyBoard, keyRight, laidOut, lastKey, loadKeys, loadView, radicalForms, saveKeys, saveView, type BoardView, type KeyBoard, type KeyItem } from '../arcade/kanjiKeys';
-import { BoardOptions, KeyCard, KeyPlaces, KeyTable, PeekToggle, RadicalNotes } from '../components/KeyTable';
+import { BoardOptions, KeyCard, KeyPlaces, KeyTable, PeekToggle, RadicalNotes, SoundFamilyBox } from '../components/KeyTable';
 import { celebrateBig, shake } from '../lib/fx';
 import { sfx } from '../lib/sfx';
 import { useProgress } from '../store/progress';
@@ -49,7 +49,7 @@ function Game({ board }: { board: KeyBoard }) {
     setView(v);
     saveView(board, v);
     // In order or at random: what's left is laid out again.
-    if (!!v.ordered !== !!view.ordered || (v.ordered && !!v.byPlace !== !!view.byPlace)) {
+    if (!!v.ordered !== !!view.ordered || (v.ordered && (!!v.byPlace !== !!view.byPlace || !!v.bySound !== !!view.bySound))) {
       const p = { ...progress, left: arrange(laidOut(board, v), progress.left, !!v.ordered) };
       setProgress(p);
       saveKeys(board, p);
@@ -214,6 +214,8 @@ function Game({ board }: { board: KeyBoard }) {
               </>
             )}
             {state === 'right' && <p className="animate-pop font-display text-sm font-bold text-hit">✓ Dans le tableau</p>}
+            {/* Its sound family, folded (the part that gives its sound, and the kanji that share it). */}
+            {state !== 'guess' && entry.kind === 'kanji' && <SoundFamilyBox key={`sound:${entry.id}`} kanji={entry.text} onOpen={() => window.clearTimeout(wait.current)} />}
             {/* Where its names come from, folded: opening it keeps the question up until Enter. */}
             {state !== 'guess' && (
               <RadicalNotes

@@ -2,7 +2,7 @@
 // Them All, src/pages/JlptKeysName.tsx): one band per family, its head square first (thick border), its squares after,
 // in the table's colours. The player keeps or takes off families, and packs the bands without starting each on a new
 // line (the owner's request). All in French, but what's learnt.
-import { GRADE_NAME, PLACE, examplesOf, PLACES, PLACE_GROUPS, RADICALS, SOUNDS, inView, laidOut, placeKey, radicalForms, type BoardView, type KeyBoard, type KeyFamily, type KeyItem, type Place, type Radical } from '../arcade/kanjiKeys';
+import { GRADE_NAME, KANJI_BY_TEXT, PLACE, SOUND_FAMILIES, SOUNDS_SOURCE, examplesOf, familyOfPart, soundBand, soundFamilyOf, type SoundFamily, PLACES, PLACE_GROUPS, RADICALS, SOUNDS, inView, laidOut, placeKey, radicalForms, type BoardView, type KeyBoard, type KeyFamily, type KeyItem, type Place, type Radical } from '../arcade/kanjiKeys';
 import notes from '../data/jlpt-radical-notes.json';
 
 const NOTES = notes.notes as Record<string, string>;
@@ -75,6 +75,87 @@ export function RadicalNotes({ r, onOpen, title, noteOnly }: { r: Radical; onOpe
           )}
         </div>
         {note && <p className="text-[11px] text-ink-faint">Explication écrite par IA, à vérifier.</p>}
+      </div>
+    </details>
+  );
+}
+
+/** A sound family's kanji, each with its reading and meaning; the one asked marked. */
+export function FamilyKanji({ family, here }: { family: SoundFamily; here?: string }) {
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {family.kanji.map((c) => {
+        const k = KANJI_BY_TEXT.get(c);
+        return (
+          <li key={c} className={`flex items-center gap-1.5 rounded-md border px-2 py-1 ${c === here ? 'border-ink bg-ink/10' : 'border-rule'}`}>
+            <span lang="ja" className={`font-serif text-2xl font-bold leading-none ${c === family.part ? 'text-accent' : ''}`}>
+              {c}
+            </span>
+            {k && (
+              <span className="text-xs leading-tight">
+                <span lang="ja" className="block text-ink-soft">
+                  {k.reading}
+                </span>
+                <span className="block text-ink-faint">{k.meaning}</span>
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * A kanji's sound family (the owner's request, 9 December 2026): the part that gives its sound and the kanji that share
+ * it, folded; and the family it gives its own sound to, when it's a part itself. Nothing when it's in no family.
+ */
+export function SoundFamilyBox({ kanji, onOpen }: { kanji: string; onOpen?: () => void }) {
+  const own = soundFamilyOf(kanji);
+  const gives = familyOfPart(kanji);
+  const fams = [own?.family, gives].filter((x, i, a): x is SoundFamily => !!x && a.indexOf(x) === i);
+  if (!fams.length) return null;
+  const head = own ? own.family : gives!;
+  return (
+    <details onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && onOpen?.()} className="w-full max-w-lg text-left text-sm">
+      <summary className="cursor-pointer text-center font-display text-xs font-semibold text-ink-faint hover:text-ink">
+        Famille par son :{' '}
+        <span lang="ja" className="font-serif text-sm text-ink">
+          {head.part}
+        </span>{' '}
+        → <span lang="ja">{head.reading}</span>
+      </summary>
+      <div className="mt-2 space-y-3 rounded-md border border-rule p-3">
+        {own && own.family.part !== kanji && (
+          <div className="space-y-1">
+            <p>
+              Dans <span lang="ja" className="font-serif text-lg font-bold">{kanji}</span>, c&apos;est{' '}
+              <span lang="ja" className="font-serif text-lg font-bold text-accent">
+                {own.family.part}
+              </span>{' '}
+              qui donne le son (<span lang="ja">{own.family.reading}</span>) ; la clé donne le sens.
+              {own.via && (
+                <span className="text-ink-faint">
+                  {' '}
+                  (vu dans sa forme ancienne <span lang="ja">{own.via}</span>)
+                </span>
+              )}
+            </p>
+            <FamilyKanji family={own.family} here={kanji} />
+          </div>
+        )}
+        {gives && (
+          <div className="space-y-1">
+            <p>
+              <span lang="ja" className="font-serif text-lg font-bold text-accent">
+                {kanji}
+              </span>{' '}
+              donne aussi son son à d&apos;autres kanji :
+            </p>
+            <FamilyKanji family={gives} here={kanji} />
+          </div>
+        )}
+        <p className="text-[11px] text-ink-faint">Le son est un indice, pas une règle : il a parfois changé (寺 ジ, mais 待 タイ). {SOUNDS_SOURCE}</p>
       </div>
     </details>
   );
@@ -246,6 +327,7 @@ export function KeyCard({ item, onClose }: { item: KeyItem; onClose: () => void 
             ))}
           </ul>
         )}
+        {item.kind === 'kanji' && <SoundFamilyBox kanji={item.text} />}
         <RadicalNotes r={r} noteOnly={item.kind === 'radical'} title={item.kind === 'kanji' ? `La clé ${r.char} : d’où viennent ses noms ?` : undefined} />
       </div>
       <button type="button" onClick={() => onClose()} className="ml-auto self-start text-ink-faint hover:text-ink" aria-label="Fermer">
@@ -274,6 +356,9 @@ export function BoardOptions({
   const kept = board.families.filter((f) => !off.has(f.id));
   const soundsOff = new Set(board.kind === 'kanji' ? (view.soundsOff ?? []) : []);
   const placesOff = new Set(board.kind === 'radical' ? (view.placesOff ?? []) : []);
+  const familiesOff = new Set(board.kind === 'kanji' ? (view.familiesOff ?? []) : []);
+  const bandCount = new Map<string, number>();
+  if (board.kind === 'kanji') for (const i of board.items) bandCount.set(soundBand(i.text), (bandCount.get(soundBand(i.text)) ?? 0) + 1);
   const toggle = (f: KeyFamily) =>
     onChange({
       ...view,
@@ -284,6 +369,7 @@ export function BoardOptions({
       <summary className="cursor-pointer font-display font-bold">
         {board.kind === 'kanji' ? 'Clés' : 'Groupes'} gardées : {kept.length} / {board.families.length}
         {soundsOff.size > 0 && ` · sons : ${SOUNDS.length - soundsOff.size} / ${SOUNDS.length}`}
+        {familiesOff.size > 0 && ` · familles : ${SOUND_FAMILIES.length + 1 - familiesOff.size} / ${SOUND_FAMILIES.length + 1}`}
         {placesOff.size > 0 && ` · emplacements : ${PLACE_GROUPS.length - placesOff.size} / ${PLACE_GROUPS.length}`} · {board.items.filter(inView(view)).length} cases
       </summary>
       <div className="mt-3 space-y-3">
@@ -297,6 +383,12 @@ export function BoardOptions({
             Dans l&apos;ordre
           </label>
         )}
+        {board.kind === 'kanji' && (
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={!!view.bySound} onChange={(e) => onChange({ ...view, bySound: e.target.checked })} />
+            Ranger les kanjis par famille de son (<span lang="ja">青</span> : <span lang="ja">晴 清 精…</span>) plutôt que par clé
+          </label>
+        )}
         {board.kind === 'radical' && (
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={!!view.byPlace} onChange={(e) => onChange({ ...view, byPlace: e.target.checked })} />
@@ -307,6 +399,44 @@ export function BoardOptions({
           <p className="text-ink-faint">Les clés se choisissent avant de commencer.</p>
         ) : (
           <>
+            {/* The kanji by sound family, each family kept or taken off (the owner's request). */}
+            {board.kind === 'kanji' && (
+              <details open={!!view.bySound}>
+                <summary className="cursor-pointer text-xs font-semibold text-ink-faint">
+                  Par famille de son (le petit chiffre : combien de kanjis) · {SOUND_FAMILIES.length + 1 - familiesOff.size} / {SOUND_FAMILIES.length + 1}
+                </summary>
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                  <button type="button" onClick={() => onChange({ ...view, familiesOff: [] })} className="btn-paper rounded-full px-2 py-0.5 font-semibold">
+                    Tout garder
+                  </button>
+                  <button type="button" onClick={() => onChange({ ...view, familiesOff: [...SOUND_FAMILIES.map((x) => x.part), 'none'] })} className="btn-paper rounded-full px-2 py-0.5 font-semibold">
+                    Tout enlever
+                  </button>
+                  <button type="button" onClick={() => onChange({ ...view, familiesOff: ['none'] })} className="btn-paper rounded-full px-2 py-0.5 font-semibold">
+                    Seulement les familles
+                  </button>
+                </p>
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {[...SOUND_FAMILIES.map((x) => ({ key: x.part, label: x.part, reading: x.reading })), { key: 'none', label: 'sans famille', reading: '' }].map((x) => {
+                    const on = !familiesOff.has(x.key);
+                    const n = bandCount.get(x.key) ?? 0;
+                    if (!n) return null;
+                    return (
+                      <button
+                        key={x.key}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => onChange({ ...view, familiesOff: on ? [...familiesOff, x.key] : [...familiesOff].filter((y) => y !== x.key) })}
+                        title={`${on ? 'Enlever' : 'Garder'} : ${x.key === 'none' ? 'les kanjis sans famille' : `la famille de ${x.label} (${x.reading})`}`}
+                        className={`rounded-full border-2 px-2 py-0.5 text-xs font-bold ${on ? 'border-ink bg-ink text-paper' : 'border-rule-strong opacity-60'}`}
+                      >
+                        <span lang="ja">{x.label}</span> <span className="font-normal opacity-70">{n}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </details>
+            )}
             {/* The radicals by the place they take, each place kept or taken off (the owner's request). */}
             {board.kind === 'radical' && (
               <details open={!!view.byPlace}>
@@ -538,7 +668,7 @@ export function KeyTable({
             gridColumnStart: view.packed ? undefined : 1,
           }}
         >
-          <span className="absolute left-0.5 top-0 text-[8px] font-bold leading-tight opacity-70">{board.kind === 'kanji' ? f.id : ''}</span>
+          <span className="absolute left-0.5 top-0 text-[8px] font-bold leading-tight opacity-70">{board.kind === 'kanji' && f.id < 1000 ? f.id : ''}</span>
           {board.kind === 'kanji' ? (
             <>
               <span lang="ja" className="font-serif text-xl font-bold leading-none sm:text-2xl">
