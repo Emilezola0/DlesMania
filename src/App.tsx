@@ -42,6 +42,7 @@ const Espanol = lazy(() => import('./pages/Espanol'));
 const EspanolName = lazy(() => import('./pages/EspanolName'));
 const EspanolLast = lazy(() => import('./pages/EspanolLast'));
 const EspanolGrammar = lazy(() => import('./pages/EspanolGrammar'));
+const EspanolPhrases = lazy(() => import('./pages/EspanolPhrases'));
 const QuickSort = lazy(() => import('./pages/QuickSort'));
 const SixDegrees = lazy(() => import('./pages/SixDegrees'));
 const Expedition = lazy(() => import('./pages/Expedition'));
@@ -101,6 +102,8 @@ export default function App() {
         <Route path="espagnol/grammaire" element={<EspanolGrammar />} />
         <Route path="espagnol/grammaire/:level" element={<EspanolGrammar />} />
         <Route path="espagnol/trous/:level" element={<EspanolGrammar mode="fill" />} />
+        <Route path="espagnol/phrases" element={<EspanolPhrases />} />
+        <Route path="espagnol/phrases/:level" element={<EspanolPhrases />} />
         <Route path="espagnol/:deck" element={<Espanol />} />
         <Route path="name-them-all" element={<NameThemAll />} />
         <Route path="name-them-all/:list" element={<NameThemAll />} />

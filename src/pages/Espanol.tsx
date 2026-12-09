@@ -31,6 +31,7 @@ import { sfx } from '../lib/sfx';
 import { JLPT_LEARNED, REVIEW_DAY_COINS, useProgress } from '../store/progress';
 import { EsExtraRows } from '../components/EsExtras';
 import { EsGrammarCards, EsGrammarLink, EsGrammarReviewBox } from '../components/EsGrammarRows';
+import { EsPhraseCard, EsPhrasesLink } from '../components/EsPhraseRows';
 
 // The « Espagnol » section (src/arcade/espanol.ts): all in French but the Spanish. Built like the Japanese one.
 
@@ -648,6 +649,7 @@ export default function Espanol() {
             </li>
           ))}
           <EsGrammarLink />
+          <EsPhrasesLink />
         </ul>
       </section>
       <CustomSection />
@@ -670,6 +672,7 @@ export default function Espanol() {
           <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
             <DeckCard deck={l.deck} glyph="📚" title="Vocabulaire" />
             <EsGrammarCards level={l.level} />
+            <EsPhraseCard level={l.level} />
           </ul>
         </section>
       ))}
