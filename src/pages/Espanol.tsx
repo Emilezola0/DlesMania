@@ -449,6 +449,24 @@ function DictationCard({ level }: { level: string }) {
   );
 }
 
+/** A level's accents (src/pages/EspanolAcentos.tsx): where the written accent goes. */
+function AccentCard({ level }: { level: string }) {
+  const id = level.toLowerCase();
+  const best = useProgress((s) => s.bests[`es:${id}-accents`] ?? 0);
+  return (
+    <li>
+      <Link to={`/espagnol/accents/${id}`} className="page flex h-full flex-col gap-1 rounded-md p-5 ring-2 ring-accent/40 transition hover:-translate-y-0.5">
+        <span className="font-serif text-3xl font-bold">á</span>
+        <span className="font-display text-lg font-bold">Les accents</span>
+        <span className="text-xs text-ink-faint">
+          où va l&apos;accent écrit ?
+          {best > 0 && ` · record ${best}`}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 /** The review list: every word kept, to look over or take off, and its Review. */
 function ReviewList() {
   const list = useProgress((s) => s.esReview);
@@ -682,6 +700,7 @@ export default function Espanol() {
           <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
             <DeckCard deck={l.deck} glyph="📚" title="Vocabulaire" />
             <DictationCard level={l.level} />
+            <AccentCard level={l.level} />
             <EsGrammarCards level={l.level} />
             <EsPhraseCard level={l.level} />
           </ul>
