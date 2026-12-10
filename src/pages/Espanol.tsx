@@ -13,7 +13,6 @@ import {
   esCustomDeck,
   esDeck,
   esEntry,
-  esOfTheDay,
   esReviewDeck,
   esTypedRight,
   nextEsQuestion,
@@ -25,10 +24,10 @@ import {
   type EsQuestion,
 } from '../arcade/espanol';
 import { streakSeconds } from '../lib/streak';
-import { todayKey } from '../lib/date';
 import { celebrateBig, shake } from '../lib/fx';
 import { sfx } from '../lib/sfx';
 import { JLPT_LEARNED, REVIEW_DAY_COINS, useProgress } from '../store/progress';
+import { EsDayWord, EsRecall } from '../components/EsDayWord';
 import { EsExtraRows } from '../components/EsExtras';
 import { EsGrammarCards, EsGrammarLink, EsGrammarReviewBox } from '../components/EsGrammarRows';
 import { EsPhraseCard, EsPhrasesLink } from '../components/EsPhraseRows';
@@ -450,55 +449,6 @@ function DictationCard({ level }: { level: string }) {
   );
 }
 
-/** A level's accents (src/pages/EspanolAcentos.tsx): where the written accent goes. */
-function AccentCard({ level }: { level: string }) {
-  const id = level.toLowerCase();
-  const best = useProgress((s) => s.bests[`es:${id}-accents`] ?? 0);
-  return (
-    <li>
-      <Link to={`/espagnol/accents/${id}`} className="page flex h-full flex-col gap-1 rounded-md p-5 ring-2 ring-accent/40 transition hover:-translate-y-0.5">
-        <span className="font-serif text-3xl font-bold">á</span>
-        <span className="font-display text-lg font-bold">Les accents</span>
-        <span className="text-xs text-ink-faint">
-          où va l&apos;accent écrit ?
-          {best > 0 && ` · record ${best}`}
-        </span>
-      </Link>
-    </li>
-  );
-}
-
-/** The word of the day: the same for everyone, a new one each day. */
-function DayWord() {
-  const e = esOfTheDay(todayKey());
-  return (
-    <section className="space-y-3">
-      <h2 className="font-display text-sm uppercase tracking-[0.25em] text-ink-faint">Le mot du jour</h2>
-      <div className="page flex flex-wrap items-center gap-4 rounded-md p-5">
-        <div className="min-w-0 flex-1">
-          <p lang="es" className="font-serif text-4xl font-bold">
-            {withArticle(e)}
-          </p>
-          <p className="text-ink-soft">{e.meaning}</p>
-          <p className="text-xs text-ink-faint">
-            {e.level} · {ES_THEME_INFO[e.theme]?.icon} {ES_THEME_INFO[e.theme]?.title}
-            {e.gender && ` · ${GENDER_NAME[e.gender]}`}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <SayButton text={withArticle(e)} big />
-          <EsKeep id={e.id} />
-        </div>
-      </div>
-      {/* The Wordle: another word, hidden, the same for everyone (never this one). */}
-      <Link to="/espagnol/wordle" className="btn-accent inline-flex items-center gap-2 rounded-full px-4 py-2 font-display text-sm font-bold">
-        🟩 Wordle
-        <span className="text-xs font-normal opacity-80">un autre mot, caché : à trouver en six essais</span>
-      </Link>
-    </section>
-  );
-}
-
 /** The review list: every word kept, to look over or take off, and its Review. */
 function ReviewList() {
   const list = useProgress((s) => s.esReview);
@@ -677,7 +627,8 @@ export default function Espanol() {
           pour ceux qui te posent problème. 🔊 pour l&apos;entendre.
         </p>
       </div>
-      <DayWord />
+      <EsDayWord />
+      <EsRecall />
       <section className="space-y-3">
         <h2 className="font-display text-sm uppercase tracking-[0.25em] text-ink-faint">La liste, niveau par niveau</h2>
         <ul className="flex flex-wrap gap-2">
@@ -731,7 +682,6 @@ export default function Espanol() {
           <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
             <DeckCard deck={l.deck} glyph="📚" title="Vocabulaire" />
             <DictationCard level={l.level} />
-            <AccentCard level={l.level} />
             <EsGrammarCards level={l.level} />
             <EsPhraseCard level={l.level} />
           </ul>

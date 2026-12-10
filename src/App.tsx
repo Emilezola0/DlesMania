@@ -48,7 +48,6 @@ const EspanolConj = lazy(() => import('./pages/EspanolConj'));
 const EspanolWordle = lazy(() => import('./pages/EspanolWordle'));
 const EspanolDictee = lazy(() => import('./pages/EspanolDictee'));
 const EspanolElements = lazy(() => import('./pages/EspanolElements'));
-const EspanolAcentos = lazy(() => import('./pages/EspanolAcentos'));
 const EspanolElementsName = lazy(() => import('./pages/EspanolElementsName'));
 const EspanolConjLast = lazy(() => import('./pages/EspanolConjLast'));
 const EspanolConjName = lazy(() => import('./pages/EspanolConjName'));
@@ -114,7 +113,6 @@ export default function App() {
         <Route path="espagnol/trous/:level" element={<EspanolGrammar mode="fill" />} />
         <Route path="espagnol/wordle" element={<EspanolWordle />} />
         <Route path="espagnol/dictee/:level" element={<EspanolDictee />} />
-        <Route path="espagnol/accents/:level" element={<EspanolAcentos />} />
         <Route path="espagnol/elements" element={<EspanolElements />} />
         <Route path="espagnol/elements/nomme" element={<EspanolElementsName />} />
         <Route path="espagnol/conjugaison" element={<EspanolConj />} />
