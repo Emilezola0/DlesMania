@@ -32599,5 +32599,1425 @@
         }
       ]
     }
+  },
+  {
+    "id": "espagnol",
+    "domain": "anime",
+    "category": "language",
+    "franchise": "Espagnol",
+    "aliases": [
+      "espagnol",
+      "español",
+      "spanish",
+      "castellano",
+      "pcic"
+    ],
+    "images": "none",
+    "finaleOwnOnly": true,
+    "boss": {
+      "name": "Señora Ñ",
+      "title": "Gardienne de la langue",
+      "color": "#c60b1e",
+      "image": "es-seal:Ñ"
+    },
+    "lines": {
+      "intro": "¡Hola, estudiante! Six niveaux, des milliers de mots, et pas un accent à sa place par hasard. Montre-moi ce que tu as appris.",
+      "phase2": "Certains de ces mots sont mal écrits : un b pour un v, un h oublié, un s pour un z… Garde les bons, renvoie les fautes !",
+      "phase3": "Dernier examen ! Nomme chaque chose en espagnol avant la sonnerie.",
+      "hit": [
+        "¡Muy bien!",
+        "¡Qué bien!",
+        "Correct. Hmm."
+      ],
+      "hurt": [
+        "¡No!",
+        "Faux ! Révise ton vocabulaire.",
+        "Attention à l’orthographe !",
+        "C’était une faute, estudiante."
+      ],
+      "win": "¡Enhorabuena! Tu as réussi. Garde mes mots : ils sont à toi maintenant.",
+      "lose": "Raté. Reprends la liste A1 et reviens demain.",
+      "secret": "Une dernière leçon, sans manuel. Je dis un mot ; tu réponds par un autre de la même famille. Pas de répétition !",
+      "secretOk": [
+        "¡Muy bien!",
+        "¡Otra vez!",
+        "¡Bien hecho!"
+      ],
+      "secretLost": "Le silence ? Alors la leçon est finie."
+    },
+    "blitz": [
+      {
+        "prompt": "Nomme 5 animaux en espagnol",
+        "count": 5,
+        "answers": [
+          "cerdo|el cerdo",
+          "vaca|la vaca",
+          "perro|el perro",
+          "gato|el gato",
+          "pájaro|el pájaro",
+          "pez|el pez",
+          "caballo|el caballo",
+          "mosca|la mosca",
+          "mosquito|el mosquito",
+          "araña|la araña",
+          "ratón|el ratón",
+          "insecto|el insecto",
+          "ave|el ave",
+          "conejo|el conejo",
+          "oveja|la oveja",
+          "gallo|el gallo",
+          "gallina|la gallina",
+          "león|el león",
+          "tigre|el tigre",
+          "elefante|el elefante",
+          "serpiente|la serpiente",
+          "cocodrilo|el cocodrilo",
+          "cabra|la cabra",
+          "mono|el mono",
+          "zorro|el zorro",
+          "pato|el pato",
+          "águila|el águila",
+          "guarro"
+        ]
+      },
+      {
+        "prompt": "Nomme 5 aliments ou boissons en espagnol",
+        "count": 5,
+        "answers": [
+          "agua|el agua",
+          "leche|la leche",
+          "té|el té",
+          "café|el café",
+          "cerveza|la cerveza",
+          "vino|el vino",
+          "carne|la carne",
+          "pescado|el pescado",
+          "fruta|la fruta",
+          "verdura|la verdura",
+          "huevo|el huevo",
+          "pan|el pan",
+          "hamburguesa|la hamburguesa",
+          "sopa|la sopa",
+          "ensalada|la ensalada",
+          "paella|la paella",
+          "naranja|la naranja",
+          "zumo|el zumo",
+          "tomate|el tomate",
+          "lechuga|la lechuga",
+          "zanahoria|la zanahoria",
+          "plátano|el plátano",
+          "manzana|la manzana",
+          "patata|la patata",
+          "ajo|el ajo",
+          "cebolla|la cebolla",
+          "queso|el queso",
+          "yogur|el yogur",
+          "mantequilla|la mantequilla",
+          "pasta|la pasta",
+          "arroz|el arroz",
+          "chocolate|el chocolate",
+          "galleta|la galleta",
+          "cereales|los cereales",
+          "azúcar|el azúcar",
+          "sal|la sal",
+          "pimienta|la pimienta",
+          "aceite|el aceite",
+          "pollo|el pollo",
+          "jamón|el jamón",
+          "fresa|la fresa",
+          "tarta|la tarta",
+          "crema|la crema",
+          "cafetería|la cafetería",
+          "mermelada|la mermelada",
+          "judía|la judía",
+          "pesca|la pesca",
+          "caramelo|el caramelo",
+          "chuchería|la chuchería",
+          "limón|el limón",
+          "pastel"
+        ]
+      },
+      {
+        "prompt": "Nomme 5 parties du corps en espagnol",
+        "count": 5,
+        "answers": [
+          "pelo|el pelo",
+          "ojo|el ojo",
+          "nariz|la nariz",
+          "cara|la cara",
+          "diente|el diente",
+          "cabeza|la cabeza",
+          "brazo|el brazo",
+          "mano|la mano",
+          "dedo|el dedo",
+          "pierna|la pierna",
+          "pie|el pie",
+          "muela|la muela",
+          "garganta|la garganta",
+          "estómago|el estómago",
+          "espalda|la espalda",
+          "cuello|el cuello",
+          "piel|la piel",
+          "hueso|el hueso",
+          "corazón|el corazón",
+          "hombro|el hombro",
+          "pecho|el pecho",
+          "barriga|la barriga",
+          "rodilla|la rodilla",
+          "tobillo|el tobillo",
+          "codo|el codo",
+          "muñeca|la muñeca",
+          "sangre|la sangre",
+          "labio|el labio",
+          "tamaño|el tamaño",
+          "frente|la frente",
+          "mejilla|la mejilla",
+          "barbilla|la barbilla",
+          "uña|la uña",
+          "cerebro|el cerebro",
+          "muslo|el muslo",
+          "vientre|el vientre",
+          "rostro|el rostro",
+          "faz|la faz",
+          "semblante|el semblante",
+          "tallado|el tallado",
+          "recodo|el recodo"
+        ]
+      },
+      {
+        "prompt": "Nomme 5 membres de la famille en espagnol",
+        "count": 5,
+        "answers": [
+          "niño|el niño",
+          "mujer|la mujer",
+          "chica|la chica",
+          "marido|el marido",
+          "padres|los padres",
+          "padre|el padre",
+          "madre|la madre",
+          "hijo|el hijo",
+          "hermano|el hermano",
+          "tío|el tío",
+          "sobrino|el sobrino",
+          "abuelo|el abuelo",
+          "nieto|el nieto",
+          "primo|el primo",
+          "bebé|el bebé",
+          "papá|el papá",
+          "mamá|la mamá",
+          "suegro|el suegro",
+          "yerno|el yerno",
+          "nuera|la nuera",
+          "de niño",
+          "esposo|el esposo"
+        ]
+      },
+      {
+        "prompt": "Nomme 5 couleurs en espagnol",
+        "count": 5,
+        "answers": [
+          "moreno",
+          "blanco",
+          "azul",
+          "verde",
+          "negro",
+          "marrón",
+          "rojo",
+          "amarillo",
+          "gris",
+          "rosa|la rosa",
+          "plateado",
+          "dorado",
+          "novato|el novato"
+        ]
+      },
+      {
+        "prompt": "Nomme 5 lieux en espagnol",
+        "count": 5,
+        "answers": [
+          "calle|la calle",
+          "plaza|la plaza",
+          "casa|la casa",
+          "habitación|la habitación",
+          "país|el país",
+          "ciudad|la ciudad",
+          "pueblo|el pueblo",
+          "bar|el bar",
+          "restaurante|el restaurante",
+          "instituto|el instituto",
+          "universidad|la universidad",
+          "biblioteca|la biblioteca",
+          "empresa|la empresa",
+          "oficina|la oficina",
+          "tienda|la tienda",
+          "museo|el museo",
+          "cine|el cine",
+          "teatro|el teatro",
+          "parque|el parque",
+          "jardín|el jardín",
+          "cocina|la cocina",
+          "baño|el baño",
+          "salón|el salón",
+          "lavabo|el lavabo",
+          "banco|el banco",
+          "hospital|el hospital",
+          "mercado|el mercado",
+          "farmacia|la farmacia",
+          "playa|la playa",
+          "montaña|la montaña",
+          "campo|el campo",
+          "hotel|el hotel",
+          "aeropuerto|el aeropuerto",
+          "puerto|el puerto",
+          "estación|la estación",
+          "iglesia|la iglesia",
+          "colegio|el colegio",
+          "escuela|la escuela",
+          "fábrica|la fábrica",
+          "panadería|la panadería",
+          "piscina|la piscina",
+          "correo|el correo",
+          "comisaría|la comisaría",
+          "ayuntamiento|el ayuntamiento",
+          "bosque|el bosque",
+          "jardín de infancia|el jardín de infancia",
+          "asiento|el asiento",
+          "aseos|los aseos",
+          "aseo|el aseo",
+          "sitio|el sitio",
+          "almacén|el almacén",
+          "puesto|el puesto",
+          "cargo|el cargo",
+          "estadio|el estadio",
+          "hogar|el hogar",
+          "monte|el monte",
+          "campaña|la campaña",
+          "feria|la feria",
+          "liceo|el liceo",
+          "trato|el trato",
+          "villa|la villa",
+          "aposento|el aposento",
+          "factoría|la factoría"
+        ]
+      },
+      {
+        "prompt": "Nomme 5 jours, moments ou saisons en espagnol",
+        "count": 5,
+        "answers": [
+          "primavera|la primavera",
+          "verano|el verano",
+          "otoño|el otoño",
+          "invierno|el invierno",
+          "semana|la semana",
+          "mes|el mes",
+          "año|el año",
+          "fin de semana|el fin de semana",
+          "tarde|la tarde",
+          "mañana|la mañana",
+          "noche|la noche",
+          "ayer",
+          "lunes|el lunes",
+          "martes|el martes",
+          "miércoles|el miércoles",
+          "jueves|el jueves",
+          "viernes|el viernes",
+          "sábado|el sábado",
+          "domingo|el domingo",
+          "enero|el enero",
+          "febrero|el febrero",
+          "marzo|el marzo",
+          "abril|el abril",
+          "mayo|el mayo",
+          "junio|el junio",
+          "julio|el julio",
+          "agosto|el agosto",
+          "septiembre|el septiembre",
+          "octubre|el octubre",
+          "noviembre|el noviembre",
+          "diciembre|el diciembre"
+        ]
+      }
+    ],
+    "radar": {
+      "members": [
+        {
+          "label": "Amor",
+          "image": "es:amor|el|amour",
+          "aliases": [
+            "amor",
+            "el amor"
+          ],
+          "reading": "el amor — amour"
+        },
+        {
+          "label": "Libertad",
+          "image": "es:libertad|la|liberté",
+          "aliases": [
+            "libertad",
+            "la libertad"
+          ],
+          "reading": "la libertad — liberté"
+        },
+        {
+          "label": "Corazón",
+          "image": "es:corazón|el|cœur",
+          "aliases": [
+            "corazón",
+            "el corazón"
+          ],
+          "reading": "el corazón — cœur"
+        },
+        {
+          "label": "Luna",
+          "image": "es:luna|la|lune",
+          "aliases": [
+            "luna",
+            "la luna"
+          ],
+          "reading": "la luna — lune"
+        },
+        {
+          "label": "Sueño",
+          "image": "es:sueño|el|sommeil, rêve",
+          "aliases": [
+            "sueño",
+            "el sueño"
+          ],
+          "reading": "el sueño — sommeil, rêve"
+        },
+        {
+          "label": "Estrella",
+          "image": "es:estrella|la|étoile",
+          "aliases": [
+            "estrella",
+            "la estrella"
+          ],
+          "reading": "la estrella — étoile"
+        },
+        {
+          "label": "Mar",
+          "image": "es:mar|el|mer",
+          "aliases": [
+            "mar",
+            "el mar"
+          ],
+          "reading": "el mar — mer"
+        },
+        {
+          "label": "Sol",
+          "image": "es:sol|el|soleil",
+          "aliases": [
+            "sol",
+            "el sol"
+          ],
+          "reading": "el sol — soleil"
+        },
+        {
+          "label": "Paz",
+          "image": "es:paz|la|paix",
+          "aliases": [
+            "paz",
+            "la paz"
+          ],
+          "reading": "la paz — paix"
+        },
+        {
+          "label": "Familia",
+          "image": "es:familia|la|famille",
+          "aliases": [
+            "familia",
+            "la familia"
+          ],
+          "reading": "la familia — famille"
+        },
+        {
+          "label": "Fiesta",
+          "image": "es:fiesta|la|fête",
+          "aliases": [
+            "fiesta",
+            "la fiesta"
+          ],
+          "reading": "la fiesta — fête"
+        },
+        {
+          "label": "Música",
+          "image": "es:música|la|musique",
+          "aliases": [
+            "música",
+            "la música"
+          ],
+          "reading": "la música — musique"
+        },
+        {
+          "label": "Flor",
+          "image": "es:flor|la|fleur",
+          "aliases": [
+            "flor",
+            "la flor"
+          ],
+          "reading": "la flor — fleur"
+        },
+        {
+          "label": "Cielo",
+          "image": "es:cielo|el|ciel",
+          "aliases": [
+            "cielo",
+            "el cielo"
+          ],
+          "reading": "el cielo — ciel"
+        },
+        {
+          "label": "Playa",
+          "image": "es:playa|la|plage",
+          "aliases": [
+            "playa",
+            "la playa"
+          ],
+          "reading": "la playa — plage"
+        },
+        {
+          "label": "Montaña",
+          "image": "es:montaña|la|montagne",
+          "aliases": [
+            "montaña",
+            "la montaña"
+          ],
+          "reading": "la montaña — montagne"
+        },
+        {
+          "label": "Amigo",
+          "image": "es:amigo|el|ami",
+          "aliases": [
+            "amigo",
+            "el amigo"
+          ],
+          "reading": "el amigo — ami"
+        },
+        {
+          "label": "Casa",
+          "image": "es:casa|la|maison",
+          "aliases": [
+            "casa",
+            "la casa"
+          ],
+          "reading": "la casa — maison"
+        },
+        {
+          "label": "Agua",
+          "image": "es:agua|el|eau",
+          "aliases": [
+            "agua",
+            "el agua"
+          ],
+          "reading": "el agua — eau"
+        },
+        {
+          "label": "Viento",
+          "image": "es:viento|el|vent",
+          "aliases": [
+            "viento",
+            "el viento"
+          ],
+          "reading": "el viento — vent"
+        },
+        {
+          "label": "Nieve",
+          "image": "es:nieve|la|neige",
+          "aliases": [
+            "nieve",
+            "la nieve"
+          ],
+          "reading": "la nieve — neige"
+        },
+        {
+          "label": "Isla",
+          "image": "es:isla|la|île",
+          "aliases": [
+            "isla",
+            "la isla"
+          ],
+          "reading": "la isla — île"
+        },
+        {
+          "label": "Alegría",
+          "image": "es:alegría|la|joie",
+          "aliases": [
+            "alegría",
+            "la alegría"
+          ],
+          "reading": "la alegría — joie"
+        },
+        {
+          "label": "Vida",
+          "image": "es:vida|la|vie",
+          "aliases": [
+            "vida",
+            "la vida"
+          ],
+          "reading": "la vida — vie"
+        }
+      ],
+      "impostors": [
+        {
+          "label": "Cabesa (faute)",
+          "image": "es:cabesa|la|tête",
+          "reading": "s’écrit « la cabeza » — tête"
+        },
+        {
+          "label": "Jente (faute)",
+          "image": "es:jente|la|gens",
+          "reading": "s’écrit « la gente » — gens"
+        },
+        {
+          "label": "Ermano (faute)",
+          "image": "es:ermano|el|frère",
+          "reading": "s’écrit « el hermano » — frère"
+        },
+        {
+          "label": "Yuvia (faute)",
+          "image": "es:yuvia|la|pluie",
+          "reading": "s’écrit « la lluvia » — pluie"
+        },
+        {
+          "label": "Aser (faute)",
+          "image": "es:aser||faire",
+          "reading": "s’écrit « hacer » — faire"
+        },
+        {
+          "label": "Sapato (faute)",
+          "image": "es:sapato|el|chaussure",
+          "reading": "s’écrit « el zapato » — chaussure"
+        },
+        {
+          "label": "Yave (faute)",
+          "image": "es:yave|la|clé",
+          "reading": "s’écrit « la llave » — clé"
+        },
+        {
+          "label": "Vonito (faute)",
+          "image": "es:vonito||joli",
+          "reading": "s’écrit « bonito » — joli"
+        },
+        {
+          "label": "Aora (faute)",
+          "image": "es:aora||maintenant",
+          "reading": "s’écrit « ahora » — maintenant"
+        },
+        {
+          "label": "Uevo (faute)",
+          "image": "es:uevo|el|œuf",
+          "reading": "s’écrit « el huevo » — œuf"
+        },
+        {
+          "label": "Serveza (faute)",
+          "image": "es:serveza|la|bière",
+          "reading": "s’écrit « la cerveza » — bière"
+        },
+        {
+          "label": "Cavallo (faute)",
+          "image": "es:cavallo|el|cheval",
+          "reading": "s’écrit « el caballo » — cheval"
+        },
+        {
+          "label": "Exámen (faute)",
+          "image": "es:exámen|el|examen",
+          "reading": "s’écrit « el examen » — examen"
+        },
+        {
+          "label": "Jóven (faute)",
+          "image": "es:jóven||jeune",
+          "reading": "s’écrit « joven » — jeune"
+        },
+        {
+          "label": "Árvol (faute)",
+          "image": "es:árvol|el|arbre",
+          "reading": "s’écrit « el árbol » — arbre"
+        },
+        {
+          "label": "Sanahoria (faute)",
+          "image": "es:sanahoria|la|carotte",
+          "reading": "s’écrit « la zanahoria » — carotte"
+        },
+        {
+          "label": "Berdad (faute)",
+          "image": "es:berdad|la|vérité, vrai",
+          "reading": "s’écrit « la verdad » — vérité, vrai"
+        },
+        {
+          "label": "Imbierno (faute)",
+          "image": "es:imbierno|el|hiver",
+          "reading": "s’écrit « el invierno » — hiver"
+        },
+        {
+          "label": "Bentana (faute)",
+          "image": "es:bentana|la|fenêtre",
+          "reading": "s’écrit « la ventana » — fenêtre"
+        },
+        {
+          "label": "Keso (faute)",
+          "image": "es:keso|el|fromage",
+          "reading": "s’écrit « el queso » — fromage"
+        },
+        {
+          "label": "Ijo (faute)",
+          "image": "es:ijo|el|fils",
+          "reading": "s’écrit « el hijo » — fils"
+        },
+        {
+          "label": "Ospital (faute)",
+          "image": "es:ospital|el|hôpital",
+          "reading": "s’écrit « el hospital » — hôpital"
+        }
+      ]
+    },
+    "finale": [
+      {
+        "label": "Guitarra",
+        "image": "es-emoji:🎸",
+        "aliases": [
+          "guitarra",
+          "la guitarra"
+        ],
+        "reading": "la guitarra — guitare"
+      },
+      {
+        "label": "Paella",
+        "image": "es-emoji:🥘",
+        "aliases": [
+          "paella",
+          "la paella"
+        ],
+        "reading": "la paella — paella"
+      },
+      {
+        "label": "Caballo",
+        "image": "es-emoji:🐎",
+        "aliases": [
+          "caballo",
+          "el caballo"
+        ],
+        "reading": "el caballo — cheval"
+      },
+      {
+        "label": "Bicicleta",
+        "image": "es-emoji:🚲",
+        "aliases": [
+          "bicicleta",
+          "la bicicleta"
+        ],
+        "reading": "la bicicleta — vélo, bicyclette"
+      },
+      {
+        "label": "Perro",
+        "image": "es-emoji:🐕",
+        "aliases": [
+          "perro",
+          "el perro"
+        ],
+        "reading": "el perro — chien"
+      },
+      {
+        "label": "Gato",
+        "image": "es-emoji:🐈",
+        "aliases": [
+          "gato",
+          "el gato"
+        ],
+        "reading": "el gato — chat"
+      },
+      {
+        "label": "Vaca",
+        "image": "es-emoji:🐄",
+        "aliases": [
+          "vaca",
+          "la vaca"
+        ],
+        "reading": "la vaca — vache"
+      },
+      {
+        "label": "Cerdo",
+        "image": "es-emoji:🐖",
+        "aliases": [
+          "cerdo",
+          "el cerdo"
+        ],
+        "reading": "el cerdo — porc, cochon"
+      },
+      {
+        "label": "Pájaro",
+        "image": "es-emoji:🐦",
+        "aliases": [
+          "pájaro",
+          "el pájaro"
+        ],
+        "reading": "el pájaro — oiseau"
+      },
+      {
+        "label": "Pez",
+        "image": "es-emoji:🐟",
+        "aliases": [
+          "pez",
+          "el pez"
+        ],
+        "reading": "el pez — poisson (vivant)"
+      },
+      {
+        "label": "Manzana",
+        "image": "es-emoji:🍎",
+        "aliases": [
+          "manzana",
+          "la manzana"
+        ],
+        "reading": "la manzana — pomme"
+      },
+      {
+        "label": "Plátano",
+        "image": "es-emoji:🍌",
+        "aliases": [
+          "plátano",
+          "el plátano"
+        ],
+        "reading": "el plátano — banane"
+      },
+      {
+        "label": "Fresa",
+        "image": "es-emoji:🍓",
+        "aliases": [
+          "fresa",
+          "la fresa"
+        ],
+        "reading": "la fresa — fraise"
+      },
+      {
+        "label": "Queso",
+        "image": "es-emoji:🧀",
+        "aliases": [
+          "queso",
+          "el queso"
+        ],
+        "reading": "el queso — fromage"
+      },
+      {
+        "label": "Huevo",
+        "image": "es-emoji:🥚",
+        "aliases": [
+          "huevo",
+          "el huevo"
+        ],
+        "reading": "el huevo — œuf"
+      },
+      {
+        "label": "Pan",
+        "image": "es-emoji:🍞",
+        "aliases": [
+          "pan",
+          "el pan"
+        ],
+        "reading": "el pan — pain"
+      },
+      {
+        "label": "Leche",
+        "image": "es-emoji:🥛",
+        "aliases": [
+          "leche",
+          "la leche"
+        ],
+        "reading": "la leche — lait"
+      },
+      {
+        "label": "Tomate",
+        "image": "es-emoji:🍅",
+        "aliases": [
+          "tomate",
+          "el tomate"
+        ],
+        "reading": "el tomate — tomate"
+      },
+      {
+        "label": "Zanahoria",
+        "image": "es-emoji:🥕",
+        "aliases": [
+          "zanahoria",
+          "la zanahoria"
+        ],
+        "reading": "la zanahoria — carotte"
+      },
+      {
+        "label": "Café",
+        "image": "es-emoji:☕",
+        "aliases": [
+          "café",
+          "el café"
+        ],
+        "reading": "el café — café"
+      },
+      {
+        "label": "Zapato",
+        "image": "es-emoji:👞",
+        "aliases": [
+          "zapato",
+          "el zapato"
+        ],
+        "reading": "el zapato — chaussure"
+      },
+      {
+        "label": "Sombrero",
+        "image": "es-emoji:🎩",
+        "aliases": [
+          "sombrero",
+          "el sombrero"
+        ],
+        "reading": "el sombrero — chapeau"
+      },
+      {
+        "label": "Reloj",
+        "image": "es-emoji:⌚",
+        "aliases": [
+          "reloj",
+          "el reloj"
+        ],
+        "reading": "el reloj — montre, horloge"
+      },
+      {
+        "label": "Llave",
+        "image": "es-emoji:🔑",
+        "aliases": [
+          "llave",
+          "la llave"
+        ],
+        "reading": "la llave — clé"
+      },
+      {
+        "label": "Teléfono",
+        "image": "es-emoji:📱",
+        "aliases": [
+          "teléfono",
+          "el teléfono"
+        ],
+        "reading": "el teléfono — téléphone"
+      },
+      {
+        "label": "Ordenador",
+        "image": "es-emoji:💻",
+        "aliases": [
+          "ordenador",
+          "el ordenador"
+        ],
+        "reading": "el ordenador — ordinateur"
+      },
+      {
+        "label": "Cama",
+        "image": "es-emoji:🛏️",
+        "aliases": [
+          "cama",
+          "la cama"
+        ],
+        "reading": "la cama — lit"
+      },
+      {
+        "label": "Silla",
+        "image": "es-emoji:🪑",
+        "aliases": [
+          "silla",
+          "la silla"
+        ],
+        "reading": "la silla — chaise"
+      },
+      {
+        "label": "Puerta",
+        "image": "es-emoji:🚪",
+        "aliases": [
+          "puerta",
+          "la puerta"
+        ],
+        "reading": "la puerta — porte"
+      },
+      {
+        "label": "Avión",
+        "image": "es-emoji:✈️",
+        "aliases": [
+          "avión",
+          "el avión"
+        ],
+        "reading": "el avión — avion"
+      },
+      {
+        "label": "Barco",
+        "image": "es-emoji:⛵",
+        "aliases": [
+          "barco",
+          "el barco"
+        ],
+        "reading": "el barco — bateau"
+      },
+      {
+        "label": "Autobús",
+        "image": "es-emoji:🚌",
+        "aliases": [
+          "autobús",
+          "el autobús"
+        ],
+        "reading": "el autobús — bus"
+      },
+      {
+        "label": "Tren",
+        "image": "es-emoji:🚆",
+        "aliases": [
+          "tren",
+          "el tren"
+        ],
+        "reading": "el tren — train"
+      },
+      {
+        "label": "Coche",
+        "image": "es-emoji:🚗",
+        "aliases": [
+          "coche",
+          "el coche"
+        ],
+        "reading": "el coche — voiture"
+      },
+      {
+        "label": "Libro",
+        "image": "es-emoji:📖",
+        "aliases": [
+          "libro",
+          "el libro"
+        ],
+        "reading": "el libro — livre"
+      },
+      {
+        "label": "Lápiz",
+        "image": "es-emoji:✏️",
+        "aliases": [
+          "lápiz",
+          "el lápiz"
+        ],
+        "reading": "el lápiz — crayon"
+      },
+      {
+        "label": "Árbol",
+        "image": "es-emoji:🌳",
+        "aliases": [
+          "árbol",
+          "el árbol"
+        ],
+        "reading": "el árbol — arbre"
+      },
+      {
+        "label": "Nube",
+        "image": "es-emoji:☁️",
+        "aliases": [
+          "nube",
+          "la nube"
+        ],
+        "reading": "la nube — nuage"
+      },
+      {
+        "label": "Lluvia",
+        "image": "es-emoji:🌧️",
+        "aliases": [
+          "lluvia",
+          "la lluvia"
+        ],
+        "reading": "la lluvia — pluie"
+      },
+      {
+        "label": "Diente",
+        "image": "es-emoji:🦷",
+        "aliases": [
+          "diente",
+          "el diente"
+        ],
+        "reading": "el diente — dent"
+      },
+      {
+        "label": "Nariz",
+        "image": "es-emoji:👃",
+        "aliases": [
+          "nariz",
+          "la nariz"
+        ],
+        "reading": "la nariz — nez"
+      },
+      {
+        "label": "Ojo",
+        "image": "es-emoji:👁️",
+        "aliases": [
+          "ojo",
+          "el ojo"
+        ],
+        "reading": "el ojo — œil"
+      },
+      {
+        "label": "Mano",
+        "image": "es-emoji:✋",
+        "aliases": [
+          "mano",
+          "la mano"
+        ],
+        "reading": "la mano — main"
+      },
+      {
+        "label": "Pie",
+        "image": "es-emoji:🦶",
+        "aliases": [
+          "pie",
+          "el pie"
+        ],
+        "reading": "el pie — pied"
+      }
+    ],
+    "secret": {
+      "categories": [
+        {
+          "label": "Animal",
+          "entities": [
+            "cerdo|el cerdo",
+            "vaca|la vaca",
+            "perro|el perro",
+            "gato|el gato",
+            "pájaro|el pájaro",
+            "pez|el pez",
+            "caballo|el caballo",
+            "mosca|la mosca",
+            "mosquito|el mosquito",
+            "araña|la araña",
+            "ratón|el ratón",
+            "insecto|el insecto",
+            "ave|el ave",
+            "conejo|el conejo",
+            "oveja|la oveja",
+            "gallo|el gallo",
+            "gallina|la gallina",
+            "león|el león",
+            "tigre|el tigre",
+            "elefante|el elefante",
+            "serpiente|la serpiente",
+            "cocodrilo|el cocodrilo",
+            "cabra|la cabra",
+            "mono|el mono",
+            "zorro|el zorro",
+            "pato|el pato",
+            "águila|el águila",
+            "guarro"
+          ]
+        },
+        {
+          "label": "Aliment",
+          "entities": [
+            "agua|el agua",
+            "leche|la leche",
+            "té|el té",
+            "café|el café",
+            "cerveza|la cerveza",
+            "vino|el vino",
+            "carne|la carne",
+            "pescado|el pescado",
+            "fruta|la fruta",
+            "verdura|la verdura",
+            "huevo|el huevo",
+            "pan|el pan",
+            "hamburguesa|la hamburguesa",
+            "sopa|la sopa",
+            "ensalada|la ensalada",
+            "paella|la paella",
+            "naranja|la naranja",
+            "zumo|el zumo",
+            "tomate|el tomate",
+            "lechuga|la lechuga",
+            "zanahoria|la zanahoria",
+            "plátano|el plátano",
+            "manzana|la manzana",
+            "patata|la patata",
+            "ajo|el ajo",
+            "cebolla|la cebolla",
+            "queso|el queso",
+            "yogur|el yogur",
+            "mantequilla|la mantequilla",
+            "pasta|la pasta",
+            "arroz|el arroz",
+            "chocolate|el chocolate",
+            "galleta|la galleta",
+            "cereales|los cereales",
+            "azúcar|el azúcar",
+            "sal|la sal",
+            "pimienta|la pimienta",
+            "aceite|el aceite",
+            "pollo|el pollo",
+            "jamón|el jamón",
+            "fresa|la fresa",
+            "tarta|la tarta",
+            "crema|la crema",
+            "cafetería|la cafetería",
+            "mermelada|la mermelada",
+            "judía|la judía",
+            "pesca|la pesca",
+            "caramelo|el caramelo",
+            "chuchería|la chuchería",
+            "limón|el limón",
+            "pastel"
+          ]
+        },
+        {
+          "label": "Lieu",
+          "entities": [
+            "calle|la calle",
+            "plaza|la plaza",
+            "casa|la casa",
+            "habitación|la habitación",
+            "país|el país",
+            "ciudad|la ciudad",
+            "pueblo|el pueblo",
+            "bar|el bar",
+            "restaurante|el restaurante",
+            "instituto|el instituto",
+            "universidad|la universidad",
+            "biblioteca|la biblioteca",
+            "empresa|la empresa",
+            "oficina|la oficina",
+            "tienda|la tienda",
+            "museo|el museo",
+            "cine|el cine",
+            "teatro|el teatro",
+            "parque|el parque",
+            "jardín|el jardín",
+            "cocina|la cocina",
+            "baño|el baño",
+            "salón|el salón",
+            "lavabo|el lavabo",
+            "banco|el banco",
+            "hospital|el hospital",
+            "mercado|el mercado",
+            "farmacia|la farmacia",
+            "playa|la playa",
+            "montaña|la montaña",
+            "campo|el campo",
+            "hotel|el hotel",
+            "aeropuerto|el aeropuerto",
+            "puerto|el puerto",
+            "estación|la estación",
+            "iglesia|la iglesia",
+            "colegio|el colegio",
+            "escuela|la escuela",
+            "fábrica|la fábrica",
+            "panadería|la panadería",
+            "piscina|la piscina",
+            "correo|el correo",
+            "comisaría|la comisaría",
+            "ayuntamiento|el ayuntamiento",
+            "bosque|el bosque",
+            "jardín de infancia|el jardín de infancia",
+            "asiento|el asiento",
+            "aseos|los aseos",
+            "aseo|el aseo",
+            "sitio|el sitio",
+            "almacén|el almacén",
+            "puesto|el puesto",
+            "cargo|el cargo",
+            "estadio|el estadio",
+            "hogar|el hogar",
+            "monte|el monte",
+            "campaña|la campaña",
+            "feria|la feria",
+            "liceo|el liceo",
+            "trato|el trato",
+            "villa|la villa",
+            "aposento|el aposento",
+            "factoría|la factoría"
+          ]
+        },
+        {
+          "label": "Partie du corps",
+          "entities": [
+            "pelo|el pelo",
+            "ojo|el ojo",
+            "nariz|la nariz",
+            "cara|la cara",
+            "diente|el diente",
+            "cabeza|la cabeza",
+            "brazo|el brazo",
+            "mano|la mano",
+            "dedo|el dedo",
+            "pierna|la pierna",
+            "pie|el pie",
+            "muela|la muela",
+            "garganta|la garganta",
+            "estómago|el estómago",
+            "espalda|la espalda",
+            "cuello|el cuello",
+            "piel|la piel",
+            "hueso|el hueso",
+            "corazón|el corazón",
+            "hombro|el hombro",
+            "pecho|el pecho",
+            "barriga|la barriga",
+            "rodilla|la rodilla",
+            "tobillo|el tobillo",
+            "codo|el codo",
+            "muñeca|la muñeca",
+            "sangre|la sangre",
+            "labio|el labio",
+            "tamaño|el tamaño",
+            "frente|la frente",
+            "mejilla|la mejilla",
+            "barbilla|la barbilla",
+            "uña|la uña",
+            "cerebro|el cerebro",
+            "muslo|el muslo",
+            "vientre|el vientre",
+            "rostro|el rostro",
+            "faz|la faz",
+            "semblante|el semblante",
+            "tallado|el tallado",
+            "recodo|el recodo"
+          ]
+        },
+        {
+          "label": "Couleur",
+          "entities": [
+            "moreno",
+            "blanco",
+            "azul",
+            "verde",
+            "negro",
+            "marrón",
+            "rojo",
+            "amarillo",
+            "gris",
+            "rosa|la rosa",
+            "plateado",
+            "dorado",
+            "novato|el novato"
+          ]
+        }
+      ]
+    },
+    "signature": {
+      "label": "Vocabulaire B1",
+      "prompt": "Comment dit-on en espagnol ?",
+      "clues": [
+        {
+          "text": "poumon",
+          "answer": "pulmón|el pulmón",
+          "reading": "el pulmón"
+        },
+        {
+          "text": "style",
+          "answer": "estilo|el estilo",
+          "reading": "el estilo"
+        },
+        {
+          "text": "nouveau-né",
+          "answer": "recién nacido|el recién nacido",
+          "reading": "el recién nacido"
+        },
+        {
+          "text": "mère célibataire",
+          "answer": "madre soltera|la madre soltera",
+          "reading": "la madre soltera"
+        },
+        {
+          "text": "camomille",
+          "answer": "manzanilla|la manzanilla",
+          "reading": "la manzanilla"
+        },
+        {
+          "text": "petit pois",
+          "answer": "guisante|el guisante",
+          "reading": "el guisante"
+        },
+        {
+          "text": "moutarde",
+          "answer": "mostaza|la mostaza",
+          "reading": "la mostaza"
+        },
+        {
+          "text": "poêle",
+          "answer": "sartén|la sartén",
+          "reading": "la sartén"
+        },
+        {
+          "text": "école maternelle",
+          "answer": "jardín de infancia|el jardín de infancia",
+          "reading": "el jardín de infancia"
+        },
+        {
+          "text": "casque",
+          "answer": "casco|el casco",
+          "reading": "el casco"
+        },
+        {
+          "text": "arènes",
+          "answer": "plaza de toros|la plaza de toros",
+          "reading": "la plaza de toros"
+        },
+        {
+          "text": "volley-ball",
+          "answer": "voleibol|el voleibol",
+          "reading": "el voleibol"
+        },
+        {
+          "text": "commentaire",
+          "answer": "comentario|el comentario",
+          "reading": "el comentario"
+        },
+        {
+          "text": "annuaire",
+          "answer": "guía telefónica|la guía telefónica",
+          "reading": "la guía telefónica"
+        },
+        {
+          "text": "mot de passe",
+          "answer": "contraseña|la contraseña",
+          "reading": "la contraseña"
+        },
+        {
+          "text": "miroir",
+          "answer": "espejo|el espejo",
+          "reading": "el espejo"
+        },
+        {
+          "text": "assassin",
+          "answer": "asesino|el asesino",
+          "reading": "el asesino"
+        },
+        {
+          "text": "coton",
+          "answer": "algodón|el algodón",
+          "reading": "el algodón"
+        },
+        {
+          "text": "chirurgien",
+          "answer": "cirujano|el cirujano",
+          "reading": "el cirujano"
+        },
+        {
+          "text": "mousse",
+          "answer": "espuma|la espuma",
+          "reading": "la espuma"
+        },
+        {
+          "text": "lèvre",
+          "answer": "labio|el labio",
+          "reading": "el labio"
+        },
+        {
+          "text": "vague",
+          "answer": "ola|la ola",
+          "reading": "la ola"
+        },
+        {
+          "text": "tente",
+          "answer": "tienda de campaña|la tienda de campaña",
+          "reading": "la tienda de campaña"
+        },
+        {
+          "text": "tramway",
+          "answer": "tranvía|el tranvía",
+          "reading": "el tranvía"
+        }
+      ]
+    }
   }
 ]

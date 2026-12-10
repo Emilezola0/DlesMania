@@ -97,7 +97,7 @@ function spellingsOf(name: string, aliases: string[] = [], fr?: string): string[
 /** Every well-known face of the Boss Battle franchises, once each. */
 export const FACES: Face[] = (() => {
   const seen = new Set<string>();
-  return BOSSES.flatMap((b) => b.radar.members.map((m) => ({ m, set: b.id })))
+  return BOSSES.filter((b) => b.id !== 'espagnol').flatMap((b) => b.radar.members.map((m) => ({ m, set: b.id })))
     .filter(({ m }) => m.image && !seen.has(m.label) && seen.add(m.label))
     .map(({ m, set }) =>
       // A kanji is grabbed by its reading only (romaji or kana), never by its English meaning: the point is to learn it.

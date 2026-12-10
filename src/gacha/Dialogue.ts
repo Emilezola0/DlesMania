@@ -108,6 +108,12 @@ export const DIALOGUE: Record<string, Talk> = {
     bad: [['That one was N1, {other}.', 'Every student falls for it once.'], ['Hashi or hashi?', 'Bridge, chopsticks or edge — they guessed wrong, {other}.']],
     great: [['N1 level!', 'Is that a native speaker, {other}?', 'Sugoi…']],
   },
+  // The Spanish set speaks French, like the whole « Espagnol » section; its Spanish from the PCIC.
+  espagnol: {
+    good: [['Tu as vu cet accent, {other} ?', 'Bien placé, en plus.'], ['Pas un b pour un v.', '¡Muy bien!, {other}.']],
+    bad: [['Cabesa, {other}…', 'Avec un z. Toujours avec un z.'], ['Le h est oublié.', 'Il ne se prononce pas, {other}, mais il s’écrit.']],
+    great: [['¡Enhorabuena!', 'Du niveau C2, {other} ?', 'Sobresaliente…']],
+  },
   balatro: {
     good: [['That scored, {other}.', 'It scored a lot.'], ['Did they keep the right joker?', 'For once.']],
     bad: [['Why did they discard that, {other}?', 'I stopped asking on Ante 2.'], ['High Card.', 'High Card, {other}.']],

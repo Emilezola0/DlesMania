@@ -4,6 +4,7 @@ import frenchRaw from './bosses-fr.json';
 import { BLUEPRINT_NODES, nodeImage } from '../specialist/blueprint';
 import { addFrench } from '../lib/french';
 import { kanjiPicture } from '../lib/kanji';
+import { esPicture } from '../lib/spanishArt';
 
 /**
  * In bosses.json a card is a plain label or `{ label, src?, image?, aliases? }` (`src` only
@@ -23,7 +24,7 @@ type RawBoss = Omit<Boss, 'blitz' | 'radar' | 'finale' | 'aliases' | 'secret' | 
 const picture = (image?: string) => {
   // "local:art/…": a picture served with the site (public/art), for wikis that don't let others show theirs.
   if (image?.startsWith('local:')) return `${import.meta.env?.BASE_URL ?? './'}${image.slice(6)}`;
-  if (!image?.startsWith('node:')) return kanjiPicture(image);
+  if (!image?.startsWith('node:')) return kanjiPicture(esPicture(image));
   const n = BLUEPRINT_NODES.find((x) => x.name === image.slice(5));
   return n ? nodeImage(n) : undefined;
 };

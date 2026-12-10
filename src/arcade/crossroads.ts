@@ -78,7 +78,7 @@ export const tripleChance = (home: number) => Math.max(0, Math.min(1, (home - 45
 export const pairGap = (home: number) => (home <= 50 ? Math.max(450, 1400 - 25 * Math.max(0, home - 12)) : 300 + 150 * Math.exp(-(home - 50) / 40));
 
 /** Smash Bros. members belong to other franchises too: they'd make two right answers. */
-const SKIP = new Set(['smash']);
+const SKIP = new Set(['smash', 'espagnol']);
 
 /** The best-known faces of each franchise (a boss's radar members come best-known first). */
 const POOL: { id: string; franchise: string; people: Traveller[] }[] = (() => {

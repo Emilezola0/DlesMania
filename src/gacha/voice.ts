@@ -41,6 +41,7 @@ const SPEAKERS: Record<string, Speaker> = {
   destiny: { pitch: 0.95, rate: 1, lang: 'en-US' },
   balatro: { pitch: 1.15, rate: 1.05, lang: 'en-US' },
   jlpt: { pitch: 0.9, rate: 0.95, lang: 'ja-JP' },
+  espagnol: { pitch: 1.05, rate: 0.95, lang: 'es-ES', female: true },
   arcraiders: { pitch: 0.6, rate: 0.95, lang: 'en-US' },
   hsr: { pitch: 1.05, rate: 1, lang: 'en-US' },
   hollowknight: { pitch: 0.9, rate: 0.95, lang: 'en-US' },

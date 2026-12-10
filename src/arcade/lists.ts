@@ -32,7 +32,7 @@ const timeFor = (n: number) => listSeconds(n);
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // JLPT's lists are its themes (below), not its boss's Blitz.
-const fromBosses: NameList[] = BOSSES.filter((b) => b.id !== 'jlpt').flatMap((b) =>
+const fromBosses: NameList[] = BOSSES.filter((b) => b.category !== 'language').flatMap((b) =>
   b.blitz
     // A few answers make a poor list: the Blitz asks for some of them, here it's all of them.
     .filter((p) => p.answers.length >= 6)

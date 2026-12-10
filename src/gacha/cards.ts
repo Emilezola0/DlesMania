@@ -16,6 +16,7 @@ import FROZEN_RARITIES from '../data/card-rarities.json';
 import MORE_ROSTERS from '../data/card-rosters.json';
 import UNREAL_ART from '../data/unreal-art.json';
 import JLPT_CARDS from '../data/jlpt-cards.json';
+import ES_CARDS from '../data/es-cards.json';
 import INAZUMA_GO from '../data/inazuma-go.json';
 import CARD_ART from '../data/card-art.json';
 import CARD_OPAQUE from '../data/card-opaque.json';
@@ -23,6 +24,7 @@ import RARITY_TUNING from '../data/tuning/rarities.json';
 import RARITIES_FR from '../data/rarities-fr.json';
 import { withFrench } from '../lib/langNow';
 import { kanjiPicture } from '../lib/kanji';
+import { esPicture } from '../lib/spanishArt';
 import { elementPicture, elementScene, type ElementScene } from '../lib/elementArt';
 import { CATEGORY_COLOUR, CATEGORY_NAME, ELEMENTS } from '../arcade/elements';
 import { radicalPicture, radicalScene, type RadicalScene } from '../lib/radicalArt';
@@ -151,6 +153,8 @@ const MYTHICS: Record<string, { name: string; title: string; line: string; voice
     image: 'https://www.earthworkgames.com/wp-content/uploads/2025/09/weaponimage-howitzer.png',
   },
   inazuma: { name: 'Mark Evans', title: 'Captain of Raimon', line: 'A headband, a ball and a hand that stops anything. Let’s play some soccer!', voice: "Let's play some soccer!" },
+  // Amor, voted the most beautiful word of the language (Escuela de Escritores, 2006), in gold on a red heart.
+  espagnol: { name: 'Amor', title: 'Le plus beau mot', line: 'En 2006, plus de quarante mille hispanophones ont voté pour le plus beau mot de leur langue : c’est lui qui l’a emporté.', voice: 'Te quiero.', image: esPicture('es-heart:amor') },
   jlpt: { name: 'Spirit', title: 'Ki, the Breath of Things', line: 'In 元気, in 天気, in 気持ち: one little kanji for the air, the mood and the life in everything — no word gets far in Japanese without it.', voice: 'Genki desu ka?', image: kanjiPicture('kanji:気') },
   // His voice: his singing as he dances, from the owner's game captures (his clips: see CLIPS) — never the browser's voice.
   ufouria: { name: 'Hebe', title: 'Hero of Ufouria', line: 'A blue woolly hat, a fluffy round body and a butt stomp that turns enemies into coins: he went to sleep in his own bed and woke up to save the world.', voice: 'Uppo!', audio: UFOURIA_SOUND('hebe-cry'), voiceClips: [{ line: 'Uppo!', audio: UFOURIA_SOUND('hebe-cry') }, { line: '♪', audio: UFOURIA_SOUND('hebe-dancing-2') }], image: UFOURIA_ART('dance-hebe-2.png') },
@@ -218,6 +222,7 @@ const MYTHICS_2: Record<string, { name: string; title: string; line: string; voi
   forhonor: { name: 'Commander Ravier', title: 'Sworn to the Cross', line: 'A kite shield, a heavy blade and a vow he never broke: the Blackstone’s fallen knight still stands between you and everyone he guards.', voice: 'Ad profundis!', audio: 'https://www.myinstants.com/media/sounds/ad-profundis.mp3', image: `${import.meta.env?.BASE_URL ?? './'}art/forhonor/black-prior-mythic.jpg` },
   // A player's picks (Discord ticket "Phantom"): the name, the title and the line said; the line below to go with them.
   forts: { name: 'Particle Accelerator', title: 'Canon X Portal', line: 'A cannon shell sent through a portal and back again, faster every pass, until the whole game can’t keep up.', voice: 'Infinite Loop', image: 'https://static.wikia.nocookie.net/forts-rts/images/9/9d/Portal.png/revision/latest?cb=20220704224439' },
+  espagnol: { name: 'Señora Ñ', title: 'Examen final', line: 'Stylo rouge à la main, elle a remis chaque accent à sa place, chaque b et chaque v. Réussis son examen et elle sourit enfin.', voice: '¡Enhorabuena!' },
   jlpt: { name: 'Oni-Sensei', title: 'Final Exam', line: 'Red pen in hand, he has marked two thousand kanji wrong, one stroke at a time. Pass his exam and he finally smiles — once.', voice: 'Hajime!' },
   arcraiders: { name: 'Bastion', title: 'The Walking Fortress', line: 'Armour plates all round and guns that never seem to cool: the only way in is the glowing back plate, and it knows you know.', voice: 'Target acquired.', image: 'https://arcraiders.wiki/w/images/thumb/c/c5/Bastion_Codex.png/400px-Bastion_Codex.png.webp' },
   // Acheron in her splash art, a line picked each time she speaks (her own recordings from the wiki).
@@ -246,6 +251,18 @@ const MYTHICS_2: Record<string, { name: string; title: string; line: string; voi
  * these cards; art from the fan wikis.)
  */
 const OMNIS: Record<string, { name: string; title: string; line: string; image?: string; voice?: string; audio?: string; voiceClips?: { line: string; audio: string }[]; awaken?: { title: string; image: string; line: string } }> = {
+  // Ñ, the letter only Spanish has, in gold on the flag's colours; on a Hard win it wakes: ¡Sobresaliente!, the best mark.
+  espagnol: {
+    name: 'Español',
+    title: 'Ñ — la lettre de l’espagnol',
+    line: 'Une lettre que l’espagnol est seul à avoir, dans año, niño et mañana : tous les mots du set, écrits ensemble, font cette langue.',
+    image: esPicture('es-omni:Ñ'),
+    awaken: {
+      title: '¡Sobresaliente!',
+      line: 'La Señora Ñ pose son stylo rouge : pas une faute, pas un accent oublié. C2 — sobresaliente.',
+      image: esPicture('es-awake:Ñ'),
+    },
+  },
   // 漢字 itself, in gold on black; on a Hard win it wakes as 合格, "passed" (both words from the list).
   jlpt: {
     name: 'Language',
@@ -635,10 +652,15 @@ const ROSTERS: Record<string, { name: string; image?: string; rarity: Rarity }[]
  * Inazuma Eleven's casts, and every Overwatch hero. Their rarity is set in the file: the best-known
  * faces epic, the next ones rare.
  */
+/** Spanish cards: [name, word, article, French, level(, rarity)] (scripts/data/es-boss.mjs) — a card for every A1 and A2 word of the PCIC. */
+type EsRow = [string, string, string, string, string, Rarity?];
+const ES_ROSTER = ES_CARDS.roster as EsRow[];
+/** A Spanish card says its word, with its article and its French (written by AI), and its level. */
+const ES_LINE = new Map([...(ES_CARDS.described as EsRow[]), ...ES_ROSTER].map(([name, word, art, fr, level]) => [name, `« ${art ? `${art} ` : ''}${word} » — ${fr}. Espagnol ${level} (Plan Curricular de l’Instituto Cervantes) · français écrit par IA.`]));
 /** JLPT cards: [name, kanji, reading, meaning, level(, rarity)] (scripts/data/jlpt-boss.mjs) — a card for every kanji of the list. */
 type JlptRow = [string, string, string, string, string, Rarity?];
 const JLPT_ROSTER = JLPT_CARDS.roster as JlptRow[];
-const MORE = { ...MORE_ROSTERS, jlpt: JLPT_ROSTER.map(([name, kanji, , , , rarity]) => ({ name, image: kanjiPicture(`kanji:${kanji}`), rarity: rarity! })) } as Record<string, { name: string; image: string; rarity: Rarity }[]>;
+const MORE = { ...MORE_ROSTERS, espagnol: ES_ROSTER.map(([name, word, art, fr, , rarity]) => ({ name, image: esPicture(`es:${word}|${art}|${fr}`), rarity: rarity! })), jlpt: JLPT_ROSTER.map(([name, kanji, , , , rarity]) => ({ name, image: kanjiPicture(`kanji:${kanji}`), rarity: rarity! })) } as Record<string, { name: string; image: string; rarity: Rarity }[]>;
 
 /** A JLPT card says its kanji: its meanings, its readings and its level. */
 const JLPT_LINE = new Map([...(JLPT_CARDS.described as JlptRow[]), ...JLPT_ROSTER].map(([name, kanji, reading, meaning, level]) => [name, `${kanji} — ${meaning || name.toLowerCase()}. Read ${reading.replace(/\./g, '')}. JLPT ${level}.`]));
@@ -1010,9 +1032,9 @@ export function clipHasSound(card: Card, clip: string | undefined): boolean {
 }
 
 /** Franchises added after the first fourteen (see CARDS). */
-const LATE_SETS = new Set(['forts', 'forhonor', 'avatar', 'unreal', 'destiny', 'balatro', 'jlpt', 'ufouria', 'arcraiders', 'deadlock', 'hsr', 'hollowknight', 'mha', 'bg3', 'hxh', 'shrek']);
+const LATE_SETS = new Set(['espagnol', 'forts', 'forhonor', 'avatar', 'unreal', 'destiny', 'balatro', 'jlpt', 'ufouria', 'arcraiders', 'deadlock', 'hsr', 'hollowknight', 'mha', 'bg3', 'hxh', 'shrek']);
 /** Late sets whose names stay out of the global list, so the later roster passes keep every card they had. */
-const KEEP_OUT_OF_SEEN = new Set(['destiny', 'balatro', 'jlpt', 'ufouria', 'arcraiders', 'deadlock', 'hsr', 'hollowknight', 'mha', 'bg3', 'hxh', 'shrek']);
+const KEEP_OUT_OF_SEEN = new Set(['espagnol', 'destiny', 'balatro', 'jlpt', 'ufouria', 'arcraiders', 'deadlock', 'hsr', 'hollowknight', 'mha', 'bg3', 'hxh', 'shrek']);
 
 const slug = (s: string) =>
   s
@@ -1121,6 +1143,7 @@ const FACTS: Map<string, Map<string, string[]>> = (() => {
  */
 function describe(set: string, name: string, kind: keyof typeof LINES, franchise: string): string {
   if (set === 'jlpt' && JLPT_LINE.has(name)) return JLPT_LINE.get(name)!;
+  if (set === 'espagnol' && ES_LINE.has(name)) return ES_LINE.get(name)!;
   const facts = (FACTS.get(set)?.get(name) ?? []).map(oneOf);
   if (kind === 'common' || kind === 'deep') return facts.length ? `${facts[0]}.` : `Seen in ${franchise}.`;
   if (kind === 'rare') return facts.length ? `${facts.join(' · ')}.` : `A familiar face of ${franchise}.`;
@@ -1671,7 +1694,7 @@ export const CARDS: Card[] = (() => {
       set.push({ id: `${b.id}:${slug(name)}`, name, image, set: b.id, franchise: b.franchise, domain: b.domain, rarity, description });
     };
     const intro = (b.lines as { intro?: string } | undefined)?.intro;
-    add(b.boss.name, b.boss.image, 'legendary', `${b.boss.title}, guardian of ${b.franchise}.${intro ? ` “${firstLine(intro)}”` : ''}`);
+    add(b.boss.name, b.boss.image, 'legendary', `${b.id === 'espagnol' ? `${b.boss.title} espagnole.` : `${b.boss.title}, guardian of ${b.franchise}.`}${intro ? ` “${firstLine(intro)}”` : ''}`);
     b.radar.members.forEach((m, i) => {
       // The two best-known faces stand with the guardian as legendaries; the next four are epic.
       const rarity: Rarity = i < 2 ? 'legendary' : i < 6 ? 'epic' : i < 11 ? 'rare' : 'common';
@@ -1800,5 +1823,5 @@ export const SETS: { id: string; franchise: string; domain: Domain; size: number
 /** The sets with no boss, open from the start: their cards come in their own pack and the general one, not a domain's. */
 export const OPEN_SETS = new Set(SETS.filter((s) => s.open).map((s) => s.id));
 /** The sets that aren't faces (words, elements, radicals): kept out of the games that name characters. */
-export const NOT_FACES = new Set(['jlpt', ELEMENT_SET.id, RADICAL_SET.id]);
+export const NOT_FACES = new Set(['jlpt', 'espagnol', ELEMENT_SET.id, RADICAL_SET.id]);
 export const setSize = (id: string) => SETS.find((s) => s.id === id)?.size ?? 0;

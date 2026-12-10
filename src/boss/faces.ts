@@ -65,7 +65,7 @@ export function finaleFaces(boss: Boss): BossCard[] {
   const taken = new Set([...boss.finale.map((c) => c.label), ...skip]);
   // The people already on the list (by the Specialist's names), so another spelling of one isn't added twice.
   const people = new Set([...boss.finale, ...boss.radar.members].flatMap((c) => [c.label, ...(c.aliases ?? [])]).map((n) => personOf(n)?.name ?? nameKey(n)));
-  for (const c of CARDS) {
+  for (const c of boss.finaleOwnOnly ? [] : CARDS) {
     if (c.set !== boss.id || c.place || c.technique || taken.has(c.name) || c.name === boss.boss.name) continue;
     const who = personOf(c.name)?.name ?? nameKey(c.name);
     if (people.has(who)) continue;

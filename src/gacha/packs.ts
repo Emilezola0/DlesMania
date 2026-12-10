@@ -59,7 +59,8 @@ export function packsFor(sets: { id: string; franchise: string; domain: Domain; 
       icon: d.icon,
       colors: d.colors,
       // The periodic table and the kanji radicals sit with the Japanese words but aren't anime cards: not in a domain's packs.
-      pool: (c: Card) => c.domain === d.domain && !OPEN_SETS.has(c.set),
+      // Nor are the Spanish words: a language, filed under anime like the Japanese one only to have a place in Boss Battle.
+      pool: (c: Card) => c.domain === d.domain && !OPEN_SETS.has(c.set) && c.set !== 'espagnol',
       domain: d.domain,
     })),
     ...sets.map((s) => ({
