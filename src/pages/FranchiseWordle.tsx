@@ -262,6 +262,14 @@ export default function FranchiseWordle() {
             <span className="text-xs text-ink-faint">Any word of the Japanese list, a new one every day</span>
           </Link>
         </li>
+        <li>
+          {/* The Spanish section's, in French like all of it. */}
+          <Link to="/espagnol/wordle" lang="fr" className="page flex h-full flex-col gap-1 rounded-md p-5 ring-2 ring-coral/60 transition hover:-translate-y-0.5">
+            <span className="text-3xl">🇪🇸</span>
+            <span className="font-display text-xl font-bold">Wordle espagnol</span>
+            <span className="text-xs text-ink-faint">Un mot de la liste espagnole (PCIC), un nouveau chaque jour</span>
+          </Link>
+        </li>
         {picks.length > 0 && (
           <li>
             <Link to="/wordle/custom" className="page flex h-full flex-col gap-1 rounded-md p-5 ring-2 ring-coral/60 transition hover:-translate-y-0.5">

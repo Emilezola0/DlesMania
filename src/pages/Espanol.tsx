@@ -454,6 +454,11 @@ function DayWord() {
           <EsKeep id={e.id} />
         </div>
       </div>
+      {/* The Wordle: another word, hidden, the same for everyone (never this one). */}
+      <Link to="/espagnol/wordle" className="btn-accent inline-flex items-center gap-2 rounded-full px-4 py-2 font-display text-sm font-bold">
+        🟩 Wordle
+        <span className="text-xs font-normal opacity-80">un autre mot, caché : à trouver en six essais</span>
+      </Link>
     </section>
   );
 }

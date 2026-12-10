@@ -122,7 +122,7 @@ export const HOT_GAMES = [
 ] as const;
 
 /**
- * The games to learn with (the JLPT's decks, its grammar, To the Last, the Japanese Wordle), by their best keys:
+ * The games to learn with (the JLPT's decks, its grammar, To the Last, the Japanese and Spanish Wordles), by their best keys:
  * they pay like the others, but sit out the Hot Game and don't count for the missions or the quests — learning
  * isn't farming. A new learning game adds its keys here.
  */
@@ -137,7 +137,7 @@ export const isStreakKey = (key: string) => /^jlpt:n[1-5]-(vocab|kanji|kanji-wri
 export const STREAK_DAILY_CAP = 50_000;
 /** What such a run pays (kept a safe whole number however long the run). */
 export const streakCoins = (right: number) => Math.min(Number.MAX_SAFE_INTEGER, Math.round(1.1 ** Math.max(0, Math.floor(right))));
-export const isLearnKey = (key: string) => /^jlpt[:-]/.test(key) || key === 'wordle:ja';
+export const isLearnKey = (key: string) => /^jlpt[:-]/.test(key) || key === 'wordle:ja' || key === 'wordle:es';
 
 /** A player's place in the day's order: how many times the bonus has moved, and the games played of the current one. */
 export interface HotBook {
