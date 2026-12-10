@@ -1,4 +1,5 @@
-// The periodic table, as the owner's picture draws it, for the Japanese section's two games on it (To the Last,
+// The periodic table, as the owner's picture draws it, for the Japanese section's two games on it (and the Spanish
+// section's, src/pages/EspanolElements.tsx and EspanolElementsName.tsx) (To the Last,
 // src/pages/JlptElements.tsx, and Name Them All, src/pages/JlptElementsName.tsx). All in French, the owner's call.
 import { CATEGORY_COLOUR, CATEGORY_NAME, ELEMENTS, type ChemElement, type ElementCategory } from '../arcade/elements';
 
@@ -46,11 +47,14 @@ export function PeriodicTable({
   current,
   missed,
   onLook,
+  titleOf,
 }: {
   shown: (e: ChemElement) => boolean;
   current?: string;
   missed?: (e: ChemElement) => boolean;
   onLook: (e: ChemElement) => void;
+  /** A cleared box's tooltip (the Spanish table's: its Spanish name); the Japanese name by default. */
+  titleOf?: (e: ChemElement) => string;
 }) {
   return (
     <div className="space-y-3">
@@ -68,7 +72,7 @@ export function PeriodicTable({
                 key={e.id}
                 disabled={!open}
                 onClick={() => onLook(e)}
-                title={open ? `${e.number} ${e.symbol} · ${e.text} (${e.reading}) · ${e.meaning.fr}` : undefined}
+                title={open ? (titleOf?.(e) ?? `${e.number} ${e.symbol} · ${e.text} (${e.reading}) · ${e.meaning.fr}`) : undefined}
                 className={`relative flex aspect-[4/5] min-w-0 flex-col items-center justify-center overflow-hidden rounded-[3px] border text-[#1b1530] transition ${here ? 'z-10 scale-125 border-2 border-[#1b1530] shadow-lg' : missed?.(e) ? 'border-2 border-dashed border-[#c0392b]' : 'border-black/25'} ${open ? 'animate-pop cursor-pointer hover:brightness-95' : 'cursor-default opacity-30'}`}
                 style={{ gridColumn: e.col, gridRow: e.row, background: CATEGORY_COLOUR[e.category] }}
               >

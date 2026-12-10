@@ -679,6 +679,18 @@ export default function Espanol() {
               <span className="text-xs font-normal opacity-80">tableau, Jusqu&apos;au dernier, Nomme-les tous</span>
             </Link>
           </li>
+          <li>
+            <Link to="/espagnol/elements" className="btn-paper inline-flex items-center gap-2 rounded-full px-4 py-2 font-display text-sm font-bold">
+              ⚗ Tableau périodique
+              <span className="text-xs font-normal text-ink-faint">Jusqu&apos;au dernier</span>
+            </Link>
+          </li>
+          <li>
+            <Link to="/espagnol/elements/nomme" className="btn-paper inline-flex items-center gap-2 rounded-full px-4 py-2 font-display text-sm font-bold">
+              ⚗ Nomme-les tous
+              <span className="text-xs font-normal text-ink-faint">les 118 éléments</span>
+            </Link>
+          </li>
         </ul>
       </section>
       <CustomSection />
