@@ -9,7 +9,8 @@ import { celebrateBig } from '../lib/fx';
 import { sfx } from '../lib/sfx';
 import { useProgress } from '../store/progress';
 import { ConjPicker, kindStyle, useConj } from './EspanolConj';
-import { AccentKeys, parseBoard } from './EspanolConjLast';
+import { AccentKeys } from '../components/AccentKeys';
+import { parseBoard } from './EspanolConjLast';
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
 const low = (s: string) => s.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();

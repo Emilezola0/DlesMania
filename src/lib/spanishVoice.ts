@@ -9,13 +9,13 @@ const pickVoice = () => {
 if (typeof speechSynthesis !== 'undefined') speechSynthesis.addEventListener?.('voiceschanged', () => (voice = pickVoice()));
 /** Whether this browser has a Spanish voice. */
 export const canSpeak = () => (voice ??= pickVoice()) !== null;
-/** Says it in Spanish (stopping what was being said). */
-export function speakEs(text: string) {
+/** Says it in Spanish (stopping what was being said); `rate` below 0.9 says it slower. */
+export function speakEs(text: string, rate = 0.9) {
   if (!canSpeak()) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = voice!.lang;
   u.voice = voice!;
-  u.rate = 0.9;
+  u.rate = rate;
   speechSynthesis.speak(u);
 }

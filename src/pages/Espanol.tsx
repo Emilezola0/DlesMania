@@ -432,6 +432,24 @@ function DeckCard({ deck, glyph, title, sub }: { deck: EsDeck; glyph: string; ti
   );
 }
 
+/** A level's dictation (src/pages/EspanolDictee.tsx): a word said, to write. */
+function DictationCard({ level }: { level: string }) {
+  const id = level.toLowerCase();
+  const best = useProgress((s) => s.bests[`es:${id}-dictee`] ?? 0);
+  return (
+    <li>
+      <Link to={`/espagnol/dictee/${id}`} className="page flex h-full flex-col gap-1 rounded-md p-5 ring-2 ring-accent/40 transition hover:-translate-y-0.5">
+        <span className="font-serif text-3xl font-bold">🎧</span>
+        <span className="font-display text-lg font-bold">Dictée</span>
+        <span className="text-xs text-ink-faint">
+          un mot dit, à écrire
+          {best > 0 && ` · record ${best}`}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 /** The word of the day: the same for everyone, a new one each day. */
 function DayWord() {
   const e = esOfTheDay(todayKey());
@@ -682,6 +700,7 @@ export default function Espanol() {
           </h2>
           <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
             <DeckCard deck={l.deck} glyph="📚" title="Vocabulaire" />
+            <DictationCard level={l.level} />
             <EsGrammarCards level={l.level} />
             <EsPhraseCard level={l.level} />
           </ul>

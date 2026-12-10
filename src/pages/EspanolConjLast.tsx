@@ -22,6 +22,7 @@ import {
   type Verdict,
 } from '../arcade/espanolConj';
 import { afterAnswer } from '../arcade/toTheLast';
+import { AccentKeys } from '../components/AccentKeys';
 import { celebrateBig, shake } from '../lib/fx';
 import { sfx } from '../lib/sfx';
 import { useProgress } from '../store/progress';
@@ -29,7 +30,6 @@ import { SayButton } from './Espanol';
 import { ConjPicker, kindStyle, TenseRows, useConj } from './EspanolConj';
 
 const REVEAL_MS = 1300;
-const ACCENTS = ['á', 'é', 'í', 'ó', 'ú', 'ü', 'ñ'];
 
 /** A board id (« pres-a1 ») as its tense and level. */
 export function parseBoard(c: Conj, id: string | undefined): { tense: ConjTense; level: ConjLevel } | null {
@@ -38,26 +38,6 @@ export function parseBoard(c: Conj, id: string | undefined): { tense: ConjTense;
   const level = m?.[2].toUpperCase() as ConjLevel;
   if (!tense || !CONJ_LEVELS.includes(level) || CONJ_LEVELS.indexOf(tense.level as ConjLevel) > CONJ_LEVELS.indexOf(level)) return null;
   return { tense, level };
-}
-
-/** The accented letters, to type them without a Spanish keyboard. */
-export function AccentKeys({ onKey }: { onKey: (k: string) => void }) {
-  return (
-    <div className="flex flex-wrap gap-1">
-      {ACCENTS.map((k) => (
-        <button
-          key={k}
-          type="button"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => onKey(k)}
-          lang="es"
-          className="btn-paper min-w-[2.25rem] rounded px-2 py-1 font-serif text-lg font-bold"
-        >
-          {k}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 /** /espagnol/conjugaison/dernier/:board — To the Last: each verb of a level in one tense, a person each time, until none is left. */
