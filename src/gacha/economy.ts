@@ -122,11 +122,6 @@ export const HOT_GAMES = [
 ] as const;
 
 /**
- * The games to learn with (the JLPT's decks, its grammar, To the Last, the Japanese and Spanish Wordles), by their best keys:
- * they pay like the others, but sit out the Hot Game and don't count for the missions or the quests — learning
- * isn't farming. A new learning game adds its keys here.
- */
-/**
  * The JLPT levels' endless games (Vocabulary, Kanji, Write the kanji, Grammar at each difficulty, Fill the Gap): the
  * owner's call, each right answer multiplies the pay by 1.1 — 1 × 1.1^x DleCoins for x right answers — with no ceiling
  * per run, and STREAK_DAILY_CAP a day for all of them together (the arcade's daily cap doesn't halve it, nor does it
@@ -137,7 +132,14 @@ export const isStreakKey = (key: string) => /^jlpt:n[1-5]-(vocab|kanji|kanji-wri
 export const STREAK_DAILY_CAP = 50_000;
 /** What such a run pays (kept a safe whole number however long the run). */
 export const streakCoins = (right: number) => Math.min(Number.MAX_SAFE_INTEGER, Math.round(1.1 ** Math.max(0, Math.floor(right))));
-export const isLearnKey = (key: string) => /^jlpt[:-]/.test(key) || key === 'wordle:ja' || key === 'wordle:es';
+/**
+ * The games to learn with, by their best keys: the JLPT's ("jlpt:…", "jlpt-…": its decks, its grammar, To the Last),
+ * the Spanish section's ("es:…", "es-…": its decks, grammar, Fill the Gap, dictation, phrases, To the Last on the lists
+ * and on the conjugation table), and the Japanese and Spanish Wordles. They pay like the others, but sit out the Hot
+ * Game and don't count for the missions or the quests — learning isn't farming. A new learning game adds its keys here.
+ * (Name Them All on their lists, "ntl:…", counts like any Name Them All.)
+ */
+export const isLearnKey = (key: string) => /^(jlpt|es)[:-]/.test(key) || key === 'wordle:ja' || key === 'wordle:es';
 
 /** A player's place in the day's order: how many times the bonus has moved, and the games played of the current one. */
 export interface HotBook {
